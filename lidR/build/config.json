@@ -1,0 +1,161 @@
+{
+ "_hinweis": "Konfiguration für die Werkzeuge in ../../tools. Beschreibung der Felder: ../../README.md",
+ "title": "lidR Cheatsheet",
+ "description": "Airborne-LiDAR in R: lesen, Boden klassieren, DTM, CHM, Einzelbäume, Metriken, LAScatalog.",
+ "language": "r",
+ "package": "lidR",
+ "color": "#1d5a2b",
+ "setup": "library(lidR)",
+ "foot": "Läuft mit den Beispieldaten des Pakets.",
+ "ref": "https://r-lidar.r-universe.dev/lidR/doc/manual.html#",
+ "refText": "Thema «{a}» im Referenzhandbuch",
+ "runner": {
+  "hidden_setup": [
+   "options(lidR.progress = FALSE)"
+  ],
+  "drop_lines": [
+   "^Chunk [0-9]+ of [0-9]+"
+  ],
+  "width": 720,
+  "height": 460
+ },
+ "book": {
+  "name": "lidRbook",
+  "base": "https://r-lidar.github.io/lidRbook/",
+  "pages": [
+   "io",
+   "view",
+   "gnd",
+   "dtm",
+   "normalization",
+   "dsm",
+   "itd",
+   "metrics",
+   "cloud_metrics",
+   "grid_metrics",
+   "tree_metrics",
+   "voxel_metrics",
+   "point_metrics",
+   "engine",
+   "engine2",
+   "modelling",
+   "outbox",
+   "spatialindex",
+   "plugins"
+  ],
+  "home": {
+   "plot": "view",
+   "height.colors": "view",
+   "pastel.colors": "view",
+   "add_dtm3d": "view",
+   "add_treetops3d": "view",
+   "plot_dtm3d": "dtm",
+   "classify_ground": "gnd",
+   "classify_noise": "gnd",
+   "rasterize_terrain": "dtm",
+   "normalize_height": "normalization",
+   "rasterize_canopy": "dsm",
+   "locate_trees": "itd",
+   "segment_trees": "itd",
+   "crown_metrics": "tree_metrics",
+   "pixel_metrics": "grid_metrics",
+   "cloud_metrics": "cloud_metrics",
+   "voxel_metrics": "voxel_metrics",
+   "point_metrics": "point_metrics",
+   "point_eigenvalues": "point_metrics",
+   "readLAScatalog": "engine",
+   "catalog_apply": "engine2",
+   "catalog_map": "engine2",
+   "plot_metrics": "modelling",
+   "segment_shapes": "point_metrics",
+   "shp_plane": "point_metrics",
+   "index": "spatialindex",
+   "readALS": "spatialindex",
+   "readTLS": "spatialindex",
+   "plugin_dtm": "plugins",
+   "hexagon_metrics": "metrics",
+   "polygon_metrics": "metrics",
+   ".stdmetrics": "grid_metrics",
+   ".stdtreemetrics": "tree_metrics",
+   "opt_chunk_size": "engine",
+   "opt_chunk_buffer": "engine",
+   "opt_output_files": "engine",
+   "opt_select": "engine",
+   "opt_filter": "engine",
+   "opt_independent_files": "engine",
+   "opt_merge": "engine",
+   "decimate_points": "outbox",
+   "highest": "outbox",
+   "retrieve_pulses": "outbox",
+   "rumple_index": "outbox",
+   "track_sensor": "outbox",
+   "Roussel2020": "outbox",
+   "segment_snags": "outbox",
+   "wing2015": "outbox",
+   "tin": "dtm",
+   "knnidw": "dtm",
+   "kriging": "dtm",
+   "p2r": "dsm",
+   "dsmtin": "dsm",
+   "pitfree": "dsm",
+   "spikefree": "dsm",
+   "lmf": "itd",
+   "li2012": "itd",
+   "dalponte2016": "itd",
+   "filter_poi": "io",
+   "las_check": "io",
+   "readLAS": "io"
+  },
+  "extra_keys": [
+   "plugin_dtm"
+  ],
+  "override": {
+   "readALS": [
+    "spatialindex.html#sec-spatial-indexing-oveview",
+    "19",
+    "Spatial indexing",
+    "Overview"
+   ],
+   "readTLS": [
+    "spatialindex.html#sec-spatial-indexing-oveview",
+    "19",
+    "Spatial indexing",
+    "Overview"
+   ],
+   "locate_trees": [
+    "itd.html#sec-itd",
+    "8",
+    "Individual tree detection and segmentation",
+    "Individual Tree Detection (ITD)"
+   ],
+   "segment_trees": [
+    "itd.html#sec-its",
+    "8",
+    "Individual tree detection and segmentation",
+    "Individual Tree Segmentation (ITS)"
+   ],
+   "plugins": [
+    "plugins.html#sec-plugin-creation",
+    "20",
+    "lidR plugin system",
+    "Creation of the mba algorithm"
+   ],
+   "knn": null
+  },
+  "notes": {
+   "readALS": "Im Buch noch unter dem alten Namen readALSLAS().",
+   "readTLS": "Im Buch noch unter dem alten Namen readTLSLAS()."
+  },
+  "numbered": true
+ },
+ "aliases": {
+  "plugin_gnd, plugin_dsm, plugin_itd, plugin_its, plugin_decimate, plugin_shape": "plugins",
+  "gnd_mcc": "mcc"
+ },
+ "d3": [
+  "plot",
+  "add_dtm3d",
+  "add_treetops3d",
+  "plot_dtm3d"
+ ]
+}

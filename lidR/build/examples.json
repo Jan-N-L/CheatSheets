@@ -1,0 +1,995 @@
+{
+  "meta": {
+    "package": "lidR",
+    "version": "lidR 4.3.4",
+    "r": "R version 4.6.2 (2026-10-29)",
+    "date": "2026-12-13"
+  },
+  "ex": {
+    "readLAS": {
+      "keys": [
+        "readLAS"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f, select = \"xyzic\", filter = \"-keep_first\")\nlas\nnames(las)",
+      "out": "class        : LAS (v1.2 format 1)\nmemory       : 1.7 Mb \nextent       : 684766.4, 684993.3, 5017773, 5018007 (xmin, xmax, ymin, ymax)\ncoord. ref.  : NAD83 / UTM zone 17N \narea         : 51544 m²\npoints       : 55.8 thousand points\ntype         : airborne\ndensity      : 1.08 points/m²\n[1] \"X\"              \"Y\"              \"Z\"              \"Intensity\"     \n[5] \"Classification\"",
+      "img": null,
+      "note": null,
+      "secs": 0.3
+    },
+    "readALS": {
+      "keys": [
+        "readALS",
+        "readTLS",
+        "index"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readALS(f)        # luftgestützt\nsensor(las, h = TRUE)\nindex(las, h = TRUE)\nindex(las) <- \"octree\"   # Index von Hand wählen\nindex(las, h = TRUE)",
+      "out": "[1] \"ALS\"\n[1] \"automatic\"\n[1] \"octree\"",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "readMSLAS": {
+      "keys": [
+        "readMSLAS"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\n# Demo: dieselbe Datei dreimal als Kanal 1, 2, 3\nms <- readMSLAS(f, f, f, filter = \"-keep_first\")\ntable(ms$ScannerChannel)",
+      "out": "Meldung: Multispectral data read from point format < 6 with no ScannerChannel attribute. The LAS object has been upgraded to LAS 1.4 prf 6 with a ScannerChannel.\n    1     2     3 \n55756 55756 55756 ",
+      "img": null,
+      "note": null,
+      "secs": 0.2
+    },
+    "readLASheader": {
+      "keys": [
+        "readLASheader"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nhdr <- readLASheader(f)\nhdr",
+      "out": "File signature:           LASF \nFile source ID:           0 \nGlobal encoding:\n - GPS Time Type: GPS Week Time \n - Synthetic Return Numbers: no \n - Well Know Text: CRS is GeoTIFF \n - Aggregate Model: false \nProject ID - GUID:        00000000-0000-0000-0000-000000000000 \nVersion:                  1.2\nSystem identifier:        LAStools (c) by rapidlasso GmbH \nGenerating software:      las2las (version 171231) \nFile creation d/y:        0/0\nheader size:              227 \nOffset to point data:     321 \nNum. var. length record:  1 \nPoint data format:        1 \nPoint data record length: 28 \nNum. of point records:    81590 \nNum. of points by return: 55756 21493 3999 342 0 \nScale factor X Y Z:       0.01 0.01 0.01 \nOffset X Y Z:             0 0 0 \nmin X Y Z:                684766.4 5017773 0 \nmax X Y Z:                684993.3 5018007 29.97 \nVariable Length Records (VLR):\n   Variable Length Record 1 of 1 \n       Description: by LAStools of rapidlasso GmbH \n       Tags:\n          Key 1024 value 1 \n          Key 3072 value 26917 \n          Key 3076 value 9001 \n          Key 4099 value 9001 \nExtended Variable Length Records (EVLR):  void",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "las_check": {
+      "keys": [
+        "las_check"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas_check(las)",
+      "out": " Checking the data\n  - Checking coordinates... ✓\n  - Checking coordinates type... ✓\n  - Checking coordinates range... ✓\n  - Checking coordinates quantization... ✓\n  - Checking attributes type... ✓\n  - Checking ReturnNumber validity... ✓\n  - Checking NumberOfReturns validity... ✓\n  - Checking ReturnNumber vs. NumberOfReturns... ✓\n  - Checking RGB validity... ✓\n  - Checking absence of NAs... ✓\n  - Checking duplicated points... ✓\n  - Checking degenerated ground points... ✓\n  - Checking attribute population...\n    🛈 'ScanDirectionFlag' attribute is not populated\n    🛈 'EdgeOfFlightline' attribute is not populated\n  - Checking gpstime incoherances ✓\n  - Checking flag attributes... ✓\n  - Checking user data attribute... ✓\n Checking the header\n  - Checking header completeness... ✓\n  - Checking scale factor validity... ✓\n  - Checking point data format ID validity... ✓\n  - Checking extra bytes attributes validity... ✓\n  - Checking the bounding box validity... ✓\n  - Checking coordinate reference system... ✓\n Checking header vs data adequacy\n  - Checking attributes vs. point format... ✓\n  - Checking header bbox vs. actual content... ✓\n  - Checking header number of points vs. actual content... ✓\n… (17 weitere Zeilen)",
+      "img": null,
+      "note": null,
+      "secs": 0.3
+    },
+    "print": {
+      "keys": [
+        "print",
+        "summary"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nprint(las)",
+      "out": "class        : LAS (v1.2 format 1)\nmemory       : 4.4 Mb \nextent       : 684766.4, 684993.3, 5017773, 5018007 (xmin, xmax, ymin, ymax)\ncoord. ref.  : NAD83 / UTM zone 17N \narea         : 51572 m²\npoints       : 81.6 thousand points\ntype         : airborne\ndensity      : 1.58 points/m²\ndensity      : 1.08 pulses/m²",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "header": {
+      "keys": [
+        "header",
+        "payload"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f, select = \"xyzi\")\nhdr <- header(las)\nhdr[[\"X scale factor\"]]\nhead(payload(las), 3)",
+      "out": "[1] 0.01\n          X       Y     Z Intensity\n      <num>   <num> <num>     <int>\n1: 684992.2 5018007 17.30        41\n2: 684992.6 5018006 17.03        54\n3: 684993.0 5018005 16.14        51",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "st_crs": {
+      "keys": [
+        "st_crs",
+        "epsg"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nst_crs(las)$Name\nepsg(las)",
+      "out": "[1] \"NAD83 / UTM zone 17N\"\n[1] 26917",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "npoints": {
+      "keys": [
+        "npoints",
+        "density",
+        "st_area"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nnpoints(las)\nst_area(las)       # m²\ndensity(las)       # Punkte pro m²",
+      "out": "[1] 81590\n51572 [m^2]\n[1] 1.58206",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "writeLAS": {
+      "keys": [
+        "writeLAS"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f, filter = \"-keep_first\")\nout <- tempfile(fileext = \".laz\")\nwriteLAS(las, out)\nround(file.size(out) / 1e6, 2)   # MB\nnpoints(readLAS(out))",
+      "out": "[1] 0.23\n[1] 55756",
+      "img": null,
+      "note": null,
+      "secs": 0.4
+    },
+    "filter_poi": {
+      "keys": [
+        "filter_poi"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nveg <- filter_poi(las, Classification == 1L, Z > 2)\nc(alle = npoints(las), vegetation = npoints(veg))",
+      "out": "      alle vegetation \n     81590      69950 ",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "filter_first": {
+      "keys": [
+        "filter_first"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\ntable(las$ReturnNumber)\nc(alle    = npoints(las),\n  erste   = npoints(filter_first(las)),\n  letzte  = npoints(filter_last(las)),\n  einzeln = npoints(filter_single(las)))",
+      "out": "    1     2     3     4 \n55756 21493  3999   342 \n   alle   erste  letzte einzeln \n  81590   55756   55814   34337 ",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "filter_ground": {
+      "keys": [
+        "filter_ground"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\ngnd <- filter_ground(las)\nunique(gnd$Classification)\nnpoints(gnd)",
+      "out": "[1] 2\n[1] 7389",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "filter_duplicates": {
+      "keys": [
+        "filter_duplicates"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\ndup <- rbind(las, las[1:50])      # 50 Punkte doppelt\nc(vorher = npoints(dup), nachher = npoints(filter_duplicates(dup)))",
+      "out": " vorher nachher \n  81640   81590 ",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "clip_circle": {
+      "keys": [
+        "clip_circle"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nplot1 <- clip_circle(las, xcenter = 684880, ycenter = 5017890, radius = 15)\nnpoints(plot1)\nwith(payload(plot1), plot(X, Y, asp = 1, pch = 20, cex = 0.4,\n     col = ifelse(Classification == 2, \"tan4\", \"darkgreen\")))",
+      "out": "[1] 1228",
+      "img": "clip_circle.png",
+      "note": null,
+      "secs": 0.1
+    },
+    "clip_rectangle": {
+      "keys": [
+        "clip_rectangle"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nsub <- clip_rectangle(las, 684850, 5017850, 684900, 5017900)\nsf::st_bbox(sub)\nnpoints(sub)",
+      "out": "   xmin    ymin    xmax    ymax \n 684850 5017850  684900 5017900 \n[1] 4563",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "clip_roi": {
+      "keys": [
+        "clip_roi"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nplots <- sf::st_read(system.file(\"extdata\", \"efi_plot.shp\", package = \"lidR\"), quiet = TRUE)\nrois <- clip_roi(las, plots, radius = 11.28)\nlength(rois)\nsapply(rois, npoints)",
+      "out": "[1] 5\n[1] 576 562 793 710 426",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "clip_polygon": {
+      "keys": [
+        "clip_polygon"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\ntri <- clip_polygon(las, xpoly = c(684820, 684940, 684880, 684820),\n                         ypoly = c(5017800, 5017800, 5017950, 5017800))\nnpoints(tri)\nplot(Y ~ X, data = payload(tri), asp = 1, pch = 20, cex = 0.3)",
+      "out": "[1] 14981",
+      "img": "clip_polygon.png",
+      "note": null,
+      "secs": 0.1
+    },
+    "clip_transect": {
+      "keys": [
+        "clip_transect"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\np1 <- c(273457, 5274357)\np2 <- c(273542, 5274542)\ntr <- clip_transect(las, p1, p2, width = 4, xz = TRUE)\nwith(payload(tr), plot(X, Z, asp = 1, pch = 20, cex = 0.5,\n     col = ifelse(Classification == 2, \"tan4\", \"darkgreen\")))",
+      "out": "",
+      "img": "clip_transect.png",
+      "note": null,
+      "secs": 0.1
+    },
+    "las1100": {
+      "keys": [
+        "las[1:100]",
+        "Extract"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas$Z[1:5]                    # ein Attribut\nsub <- las[1:100]             # Punkte nach Index\nnpoints(sub)\nhead(las@data[, .(X, Y, Z)], 3)   # data.table-Syntax",
+      "out": "[1] 17.30 17.03 16.14 11.10 17.58\n[1] 100\n          X       Y     Z\n      <num>   <num> <num>\n1: 684992.2 5018007 17.30\n2: 684992.6 5018006 17.03\n3: 684993.0 5018005 16.14",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "add_attribute": {
+      "keys": [
+        "add_attribute",
+        "add_lasattribute"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- add_attribute(las, las$Z > 10, \"hoch\")              # nur in R\nlas <- add_lasattribute(las, las$Intensity / 2, \"ihalf\", \"halbe Intensitaet\")\nout <- tempfile(fileext = \".las\")\nwriteLAS(las, out)\ntail(names(readLAS(out)), 2)   # \"hoch\" fehlt, \"ihalf\" ist dabei",
+      "out": "[1] \"PointSourceID\" \"ihalf\"        ",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "merge_spatial": {
+      "keys": [
+        "merge_spatial"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlakes <- sf::st_read(system.file(\"extdata\", \"lake_polygons_UTM17.shp\", package = \"lidR\"), quiet = TRUE)\nlas <- merge_spatial(las, lakes, \"im_see\")\ntable(las$im_see)",
+      "out": "FALSE  TRUE \n74552  7038 ",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "classify_poi": {
+      "keys": [
+        "classify_poi"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlakes <- sf::st_read(system.file(\"extdata\", \"lake_polygons_UTM17.shp\", package = \"lidR\"), quiet = TRUE)\nlas <- classify_poi(las, LASWATER, poi = ~Classification == 2, roi = lakes)\ntable(las$Classification)",
+      "out": "    1     2     9 \n74201  2599  4790 ",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "decimate_points": {
+      "keys": [
+        "decimate_points",
+        "homogenize",
+        "random"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\ndensity(las)\nthin1 <- decimate_points(las, random(density = 1))\nthin2 <- decimate_points(las, homogenize(density = 1, res = 5))\nc(random = density(thin1), homogenize = density(thin2))\nplot(rasterize_density(thin2, res = 5), main = \"homogenize(): Punktdichte\")",
+      "out": "[1] 1.58206\n    random homogenize \n 1.0195319  0.9888004 ",
+      "img": "decimate_points.png",
+      "note": null,
+      "secs": 0.3
+    },
+    "highest": {
+      "keys": [
+        "highest",
+        "lowest"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\ntop <- decimate_points(las, highest(res = 1))   # höchster Punkt pro m²\nbot <- decimate_points(las, lowest(res = 1))\nc(alle = npoints(las), highest = npoints(top), lowest = npoints(bot))",
+      "out": "   alle highest  lowest \n  37657    8072    8072 ",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "random_per_voxel": {
+      "keys": [
+        "random_per_voxel",
+        "barycenter_per_voxel"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nv1 <- decimate_points(las, random_per_voxel(res = 1, n = 1))\nv2 <- decimate_points(las, barycenter_per_voxel(res = 1))\nc(alle = npoints(las), random = npoints(v1), barycenter = npoints(v2))",
+      "out": "      alle     random barycenter \n     37657      21601      21384 ",
+      "img": null,
+      "note": null,
+      "secs": 0.5
+    },
+    "voxelize_points": {
+      "keys": [
+        "voxelize_points"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nvox <- voxelize_points(las, res = 2)\nc(punkte = npoints(las), voxel = npoints(vox))",
+      "out": "punkte  voxel \n 37657   9342 ",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "smooth_height": {
+      "keys": [
+        "smooth_height"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\ns <- smooth_height(las, size = 2)\nsummary(las$Z)\nsummary(s$Z)",
+      "out": "   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n   0.00    1.81   14.08   12.01   18.67   32.07 \n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n   0.03    7.29   12.92   12.08   17.30   31.00 ",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "retrieve_pulses": {
+      "keys": [
+        "retrieve_pulses"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- retrieve_pulses(las)\nhead(las@data[, .(gpstime, ReturnNumber, pulseID)], 4)\nlength(unique(las$pulseID))",
+      "out": "    gpstime ReturnNumber pulseID\n      <num>        <int>   <int>\n1: 483825.9            1       1\n2: 483825.9            1       2\n3: 483825.9            1       3\n4: 483825.9            2       3\n[1] 56979",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "las_rescale": {
+      "keys": [
+        "las_rescale",
+        "las_update"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nheader(las)[[\"X scale factor\"]]\nlas <- las_rescale(las, xscale = 0.001, yscale = 0.001, zscale = 0.001)\nheader(las)[[\"X scale factor\"]]\nlas <- las_update(las)    # Header nach Änderungen aktualisieren",
+      "out": "[1] 0.01\nMeldung: X coordinates were moved by 0 on average\nMeldung: Y coordinates were moved by 0 on average\nMeldung: Z coordinates were moved by 0 on average\n[1] 0.001",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "plot": {
+      "keys": [
+        "plot"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nplot(las, color = \"Z\", bg = \"white\", size = 3)",
+      "out": "",
+      "img": "plot.png",
+      "note": null,
+      "secs": 1.4
+    },
+    "add_dtm3d": {
+      "keys": [
+        "add_dtm3d"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\ndtm <- rasterize_terrain(las, res = 2, algorithm = tin())\nx <- plot(filter_poi(las, Classification != 2), bg = \"white\", size = 2)\nadd_dtm3d(x, dtm)",
+      "out": "",
+      "img": "add_dtm3d.png",
+      "note": null,
+      "secs": 1.3
+    },
+    "add_treetops3d": {
+      "keys": [
+        "add_treetops3d"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nttops <- locate_trees(las, lmf(ws = 5))\nx <- plot(las, bg = \"white\", size = 2)\nadd_treetops3d(x, ttops)",
+      "out": "",
+      "img": "add_treetops3d.png",
+      "note": null,
+      "secs": 1.1
+    },
+    "plot_dtm3d": {
+      "keys": [
+        "plot_dtm3d"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\ndtm <- rasterize_terrain(las, res = 1, algorithm = tin())\nplot_dtm3d(dtm, bg = \"white\")",
+      "out": "",
+      "img": "plot_dtm3d.png",
+      "note": null,
+      "secs": 1.4
+    },
+    "heightcolors": {
+      "keys": [
+        "height.colors",
+        "forest.colors",
+        "pastel.colors",
+        "random.colors"
+      ],
+      "code": "height.colors(4)\nforest.colors(3)\nop <- par(mfrow = c(4, 1), mar = c(0.5, 7, 0.5, 0.5))\nfor (p in c(\"height.colors\", \"forest.colors\", \"pastel.colors\", \"random.colors\")) {\n  barplot(rep(1, 30), col = get(p)(30), border = NA, axes = FALSE, space = 0)\n  mtext(p, side = 2, las = 1, cex = 0.75)\n}\npar(op)",
+      "out": "[1] \"#0000FF\" \"#00EEEE\" \"#FFFF00\" \"#FF0000\"\n[1] \"#006400\" \"#48A948\" \"#90EE90\"",
+      "img": "heightcolors.png",
+      "note": null,
+      "secs": 0
+    },
+    "classify_noise": {
+      "keys": [
+        "classify_noise",
+        "sor"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nset.seed(1)   # Demo: 20 künstliche Ausreisser 60 m über dem Gelände\nid <- sample(npoints(las), 20)\nlas$Z[id] <- las$Z[id] + 60\nlas <- classify_noise(las, sor(k = 10, m = 3))\ntable(las$Classification)",
+      "out": "    1     2     9    18 \n61253  8157  3895    98 ",
+      "img": null,
+      "note": null,
+      "secs": 0.3
+    },
+    "ivf": {
+      "keys": [
+        "ivf"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nset.seed(1)\nid <- sample(npoints(las), 20)\nlas$Z[id] <- las$Z[id] + 60\nlas <- classify_noise(las, ivf(res = 5, n = 6))\nsum(las$Classification == LASNOISE)",
+      "out": "[1] 27",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "remove_noise": {
+      "keys": [
+        "remove_noise"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- classify_noise(las, sor(k = 10, m = 3))\nclean <- remove_noise(las)\nc(vorher = npoints(las), nachher = npoints(clean))",
+      "out": " vorher nachher \n  73403   72501 ",
+      "img": null,
+      "note": null,
+      "secs": 0.2
+    },
+    "classify_ground": {
+      "keys": [
+        "classify_ground",
+        "ptd"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f, select = \"xyzrn\")\nlas <- classify_ground(las, ptd(res = 20))\ntable(las$Classification)\ntr <- clip_transect(las, c(273457, 5274357), c(273542, 5274542), width = 4, xz = TRUE)\nwith(payload(tr), plot(X, Z, asp = 1, pch = 20, cex = 0.5,\n     col = ifelse(Classification == 2, \"tan4\", \"grey60\")))",
+      "out": "    1     2 \n48991 24412 ",
+      "img": "classify_ground.png",
+      "note": null,
+      "secs": 0.5
+    },
+    "csf": {
+      "keys": [
+        "csf"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f, select = \"xyzrn\")\nlas <- classify_ground(las, csf(sloop_smooth = TRUE, class_threshold = 1,\n                                cloth_resolution = 1, time_step = 1))\ntable(las$Classification)",
+      "out": "    1     2 \n46688 26715 ",
+      "img": null,
+      "note": null,
+      "secs": 0.3
+    },
+    "pmf": {
+      "keys": [
+        "pmf"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f, select = \"xyzrn\")\nlas <- classify_ground(las, pmf(ws = seq(3, 12, 3), th = seq(0.1, 1.5, length.out = 4)))\ntable(las$Classification)",
+      "out": "    1     2 \n54255 19148 ",
+      "img": null,
+      "note": null,
+      "secs": 0.2
+    },
+    "mcc": {
+      "keys": [
+        "mcc"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f, select = \"xyzrn\")\nlas <- classify_ground(las, mcc(s = 1.5, t = 0.3))\ntable(las$Classification)",
+      "out": "    1     2 \n52626 20777 ",
+      "img": null,
+      "note": null,
+      "secs": 0.5
+    },
+    "rasterize_terrain": {
+      "keys": [
+        "rasterize_terrain",
+        "tin"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\ndtm <- rasterize_terrain(las, res = 1, algorithm = tin())\ndtm\nplot(dtm, col = gray(1:50 / 50))",
+      "out": "class       : SpatRaster\nsize        : 286, 286, 1  (nrow, ncol, nlyr)\nresolution  : 1, 1  (x, y)\nextent      : 273357, 273643, 5274357, 5274643  (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83(CSRS) / MTM zone 7 (EPSG:2949)\nsource(s)   : memory\nname        :         Z\nmin value   : 789.00325\nmax value   :  814.7855",
+      "img": "rasterize_terrain.png",
+      "note": null,
+      "secs": 0.3
+    },
+    "knnidw": {
+      "keys": [
+        "knnidw"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\ndtm <- rasterize_terrain(las, res = 1, algorithm = knnidw(k = 10, p = 2, rmax = 50))\nterra::global(dtm, \"range\", na.rm = TRUE)\nplot(dtm, col = gray(1:50 / 50))",
+      "out": "     min     max\nZ 789.02 814.785",
+      "img": "knnidw.png",
+      "note": null,
+      "secs": 0.4
+    },
+    "kriging": {
+      "keys": [
+        "kriging"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- clip_rectangle(las, 273450, 5274450, 273550, 5274550)  # klein: Kriging ist langsam\ndtm <- rasterize_terrain(las, res = 1, algorithm = kriging(k = 40))\nplot(dtm, col = gray(1:50 / 50))",
+      "out": "",
+      "img": "kriging.png",
+      "note": null,
+      "secs": 1.3
+    },
+    "rasterize_density": {
+      "keys": [
+        "rasterize_density"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nd <- rasterize_density(las, res = 10)\nd\nplot(d)",
+      "out": "class       : SpatRaster\nsize        : 24, 24, 1  (nrow, ncol, nlyr)\nresolution  : 10, 10  (x, y)\nextent      : 684760, 685000, 5017770, 5018010  (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 17N (EPSG:26917)\nsource(s)   : memory\nname        : density\nmin value   :    0.01\nmax value   :    2.39",
+      "img": "rasterize_density.png",
+      "note": null,
+      "secs": 0.1
+    },
+    "normalize_height": {
+      "keys": [
+        "normalize_height"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nnlas <- normalize_height(las, tin())\nrange(las$Z)\nrange(nlas$Z)\nrange(filter_ground(nlas)$Z)     # Boden exakt 0\ntr <- clip_transect(nlas, c(273457, 5274357), c(273542, 5274542), width = 4, xz = TRUE)\nwith(payload(tr), plot(X, Z, asp = 1, pch = 20, cex = 0.5,\n     col = ifelse(Classification == 2, \"tan4\", \"darkgreen\")))",
+      "out": "[1] 788.9932 829.7582\n[1] -2.47575 20.97725\n[1] 0 0",
+      "img": "normalize_height.png",
+      "note": null,
+      "secs": 0.2
+    },
+    "unnormalize_height": {
+      "keys": [
+        "unnormalize_height"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nnlas <- normalize_height(las, tin())\nback <- unnormalize_height(nlas)\nall.equal(back$Z, las$Z)",
+      "out": "[1] TRUE",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "height_above_ground": {
+      "keys": [
+        "height_above_ground"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- height_above_ground(las, tin())\nsummary(las$Z)     # unverändert\nsummary(las$hag)   # Höhe über Boden",
+      "out": "   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n  789.0   805.8   808.7   809.1   812.7   829.8 \n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n-2.4758  0.2527  2.6995  3.7738  6.2981 20.9773 ",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "track_sensor": {
+      "keys": [
+        "track_sensor",
+        "Roussel2020"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nsensor <- track_sensor(las, Roussel2020(pmin = 15))\nsensor[1:3, ]\nplot(sf::st_geometry(sensor), pch = 19, cex = 0.9, axes = TRUE)",
+      "out": "Simple feature collection with 3 features and 3 fields\nGeometry type: POINT\nDimension:     XYZ\nBounding box:  xmin: 273319.5 ymin: 5274401 xmax: 273386.6 ymax: 5274401\nz_range:       zmin: 3099.513 zmax: 3107.483\nProjected CRS: NAD83(CSRS) / MTM zone 7\n    gpstime PointSourceID SCORE                       geometry\n1 220367381             3    22 POINT Z (273319.5 5274401 3...\n2 220367382             3    28 POINT Z (273350.8 5274401 3...\n3 220367382             3    23 POINT Z (273386.6 5274401 3...",
+      "img": "track_sensor.png",
+      "note": null,
+      "secs": 0.1
+    },
+    "Gatziolis2019": {
+      "keys": [
+        "Gatziolis2019"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nsensor <- track_sensor(las, Gatziolis2019())\nnrow(sensor)",
+      "out": "[1] 9",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "normalize_intensity": {
+      "keys": [
+        "normalize_intensity",
+        "range_correction"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nsensor <- track_sensor(las, Roussel2020(pmin = 15))\nlas <- normalize_intensity(las, range_correction(sensor, Rs = 2000))\nsummary(las$RawIntensity)\nsummary(las$Intensity)",
+      "out": "   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n   51.0   539.0   893.0   861.2  1178.0  2438.0 \n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n     70     739    1226    1184    1621    3364 ",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "rasterize_canopy": {
+      "keys": [
+        "rasterize_canopy",
+        "p2r"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nchm <- rasterize_canopy(las, res = 0.5, algorithm = p2r(subcircle = 0.15))\nchm\nplot(chm, col = height.colors(50))",
+      "out": "class       : SpatRaster\nsize        : 180, 180, 1  (nrow, ncol, nlyr)\nresolution  : 0.5, 0.5  (x, y)\nextent      : 481260, 481350, 3812921, 3813011  (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 12N (EPSG:26912)\nsource(s)   : memory\nname        :     Z\nmin value   :     0\nmax value   : 32.07",
+      "img": "rasterize_canopy.png",
+      "note": null,
+      "secs": 0.2
+    },
+    "dsmtin": {
+      "keys": [
+        "dsmtin"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nchm <- rasterize_canopy(las, res = 0.5, algorithm = dsmtin(max_edge = 8))\nplot(chm, col = height.colors(50))",
+      "out": "",
+      "img": "dsmtin.png",
+      "note": null,
+      "secs": 0.2
+    },
+    "pitfree": {
+      "keys": [
+        "pitfree"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nchm <- rasterize_canopy(las, 0.5, pitfree(thresholds = c(0, 10, 20), max_edge = c(0, 1.5)))\nplot(chm, col = height.colors(50))",
+      "out": "",
+      "img": "pitfree.png",
+      "note": null,
+      "secs": 0.2
+    },
+    "spikefree": {
+      "keys": [
+        "spikefree",
+        "dsm_spikefree"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nspacing <- sqrt(1 / density(las))         # mittlerer Punktabstand\nspacing\nchm <- rasterize_canopy(las, 0.5, spikefree(freeze_distance = 3 * spacing))\nplot(chm, col = height.colors(50))",
+      "out": "[1] 0.4629858",
+      "img": "spikefree.png",
+      "note": null,
+      "secs": 0.3
+    },
+    "lspikefree": {
+      "keys": [
+        "lspikefree"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f, filter = \"-keep_first\")\nchm <- rasterize_canopy(las, 0.5, lspikefree())\nplot(chm, col = height.colors(50))",
+      "out": "",
+      "img": "lspikefree.png",
+      "note": null,
+      "secs": 0.3
+    },
+    "pitfill_stonge2008": {
+      "keys": [
+        "pitfill_stonge2008"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nchm <- rasterize_canopy(las, 0.5, dsmtin())     # mit Gruben\nfilled <- pitfill_stonge2008(chm)\nterra::global(filled - chm, c(\"max\", \"mean\"), na.rm = TRUE)   # aufgefüllt (m)\nplot(filled, col = height.colors(50))",
+      "out": "      max      mean\nZ 22.8505 0.2629007",
+      "img": "pitfill_stonge2008.png",
+      "note": null,
+      "secs": 0.2
+    },
+    "locate_trees": {
+      "keys": [
+        "locate_trees",
+        "lmf"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nttops <- locate_trees(las, lmf(ws = 5))\nttops\nchm <- rasterize_canopy(las, 0.5, p2r(0.15))\nplot(chm, col = height.colors(50))\nplot(sf::st_geometry(ttops), add = TRUE, pch = 3)",
+      "out": "Simple feature collection with 177 features and 2 fields\nAttribute-geometry relationships: constant (2)\nGeometry type: POINT\nDimension:     XYZ\nBounding box:  xmin: 481260 ymin: 3812921 xmax: 481349.8 ymax: 3813011\nz_range:       zmin: 2.42 zmax: 32.07\nProjected CRS: NAD83 / UTM zone 12N\nFirst 10 features:\n   treeID     Z                       geometry\n1       1 16.00  POINT Z (481294.7 3813011 16)\n2       2 26.95 POINT Z (481281.9 3813003 2...\n3       3 23.58 POINT Z (481278.4 3813002 2...\n4       4 19.75 POINT Z (481265.3 3812996 1...\n5       5 18.89 POINT Z (481261.8 3812999 1...\n6       6 22.67 POINT Z (481260.7 3812939 2...\n7       7 18.49 POINT Z (481262.9 3812935 1...\n8       8 24.12 POINT Z (481262.6 3812943 2...\n9       9 22.07 POINT Z (481264.7 3812951 2...\n10     10 23.61 POINT Z (481260.6 3812970 2...",
+      "img": "locate_trees.png",
+      "note": null,
+      "secs": 0.1
+    },
+    "manual": {
+      "keys": [
+        "manual"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nttops <- locate_trees(las, lmf(ws = 5))\nttops <- locate_trees(las, manual(detected = ttops))   # Spitzen von Hand korrigieren",
+      "out": "",
+      "img": null,
+      "note": "Öffnet ein interaktives 3D-Fenster, in dem du mit der Maus Spitzen setzt. Ohne Bildschirm nicht ausführbar, deshalb keine Ausgabe.",
+      "secs": 0
+    },
+    "segment_trees": {
+      "keys": [
+        "segment_trees",
+        "dalponte2016"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nchm <- rasterize_canopy(las, 0.5, p2r(0.3))\nttops <- locate_trees(chm, lmf(ws = 5))\nlas <- segment_trees(las, dalponte2016(chm, ttops))\nlength(unique(na.omit(las$treeID)))\ncols <- pastel.colors(400)\nwith(payload(las), plot(X, Y, asp = 1, pch = 20, cex = 0.3, col = cols[treeID]))",
+      "out": "[1] 162",
+      "img": "segment_trees.png",
+      "note": null,
+      "secs": 0.3
+    },
+    "li2012": {
+      "keys": [
+        "li2012"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- segment_trees(las, li2012(dt1 = 1.5, dt2 = 2, R = 2, Zu = 15, hmin = 2))\nlength(unique(na.omit(las$treeID)))\ncols <- pastel.colors(400)\nwith(payload(las), plot(X, Y, asp = 1, pch = 20, cex = 0.3, col = cols[treeID]))",
+      "out": "[1] 229",
+      "img": "li2012.png",
+      "note": null,
+      "secs": 0.3
+    },
+    "silva2016": {
+      "keys": [
+        "silva2016"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nchm <- rasterize_canopy(las, 0.5, p2r(0.3))\nttops <- locate_trees(chm, lmf(ws = 5))\nalgo <- silva2016(chm, ttops)\ncrowns <- algo()          # ohne Punktwolke: Raster mit Kronen-IDs\ncrowns\nplot(crowns, col = pastel.colors(200), legend = FALSE)",
+      "out": "class       : SpatRaster\nsize        : 180, 180, 1  (nrow, ncol, nlyr)\nresolution  : 0.5, 0.5  (x, y)\nextent      : 481260, 481350, 3812921, 3813011  (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 12N (EPSG:26912)\nsource(s)   : memory\nname        :   Z\nmin value   :   1\nmax value   : 167",
+      "img": "silva2016.png",
+      "note": null,
+      "secs": 0.2
+    },
+    "watershed": {
+      "keys": [
+        "watershed"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nchm <- rasterize_canopy(las, 0.5, p2r(0.3))\ncrowns <- watershed(chm, th_tree = 2)()    # braucht EBImage\nlength(unique(terra::values(crowns, na.rm = TRUE)))\nplot(crowns, col = pastel.colors(200), legend = FALSE)",
+      "out": "[1] 182",
+      "img": "watershed.png",
+      "note": null,
+      "secs": 0.6
+    },
+    "crown_metrics": {
+      "keys": [
+        "crown_metrics",
+        ".stdtreemetrics"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)         # enthält schon treeID\ncrowns <- crown_metrics(las, .stdtreemetrics, geom = \"convex\")\nhead(crowns, 3)\nplot(crowns[\"convhull_area\"], main = \"Kronenfläche (m²)\")",
+      "out": "Simple feature collection with 3 features and 4 fields\nGeometry type: POLYGON\nDimension:     XY\nBounding box:  xmin: 481275.1 ymin: 3812998 xmax: 481297.5 ymax: 3813011\nProjected CRS: NAD83 / UTM zone 12N\n  treeID     Z npoints convhull_area                       geometry\n1      1 16.00      92        16.096 POLYGON ((481296.4 3813008,...\n2      2 26.95     201        39.381 POLYGON ((481286.4 3813003,...\n3      3 23.58     162        33.565 POLYGON ((481280.5 3813001,...",
+      "img": "crown_metrics.png",
+      "note": null,
+      "secs": 0.1
+    },
+    "cloud_metrics": {
+      "keys": [
+        "cloud_metrics"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\ncloud_metrics(las, ~list(zmean = mean(Z), zmax = max(Z), n = length(Z)))",
+      "out": "$zmean\n[1] 13.27202\n$zmax\n[1] 29.97\n$n\n[1] 81590",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "pixel_metrics": {
+      "keys": [
+        "pixel_metrics"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nm <- pixel_metrics(las, ~list(zmean = mean(Z), zsd = sd(Z)), res = 20)\nm\nplot(m)",
+      "out": "class       : SpatRaster\nsize        : 13, 12, 2  (nrow, ncol, nlyr)\nresolution  : 20, 20  (x, y)\nextent      : 684760, 685000, 5017760, 5018020  (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 17N (EPSG:26917)\nsource(s)   : memory\nnames       :     zmean,      zsd\nmin values  :  0.001342, 0.008155\nmax values  : 21.444137, 8.031065",
+      "img": "pixel_metrics.png",
+      "note": null,
+      "secs": 0.1
+    },
+    "stdmetrics": {
+      "keys": [
+        ".stdmetrics"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nm <- pixel_metrics(las, .stdmetrics_z, res = 20)\nnames(m)",
+      "out": " [1] \"zmax\"         \"zmean\"        \"zsd\"          \"zskew\"       \n [5] \"zkurt\"        \"zentropy\"     \"pzabovezmean\" \"pzabove2\"    \n [9] \"zq5\"          \"zq10\"         \"zq15\"         \"zq20\"        \n[13] \"zq25\"         \"zq30\"         \"zq35\"         \"zq40\"        \n[17] \"zq45\"         \"zq50\"         \"zq55\"         \"zq60\"        \n[21] \"zq65\"         \"zq70\"         \"zq75\"         \"zq80\"        \n[25] \"zq85\"         \"zq90\"         \"zq95\"         \"zpcum1\"      \n[29] \"zpcum2\"       \"zpcum3\"       \"zpcum4\"       \"zpcum5\"      \n[33] \"zpcum6\"       \"zpcum7\"       \"zpcum8\"       \"zpcum9\"      ",
+      "img": null,
+      "note": null,
+      "secs": 0.2
+    },
+    "plot_metrics": {
+      "keys": [
+        "plot_metrics"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nplots <- sf::st_read(system.file(\"extdata\", \"efi_plot.shp\", package = \"lidR\"), quiet = TRUE)\nD <- plot_metrics(las, .stdmetrics_z, plots, radius = 11.28)\nsf::st_drop_geometry(D)[, c(\"IDPEP\", \"VOI\", \"zmean\", \"zq85\")]",
+      "out": "  IDPEP       VOI     zmean    zq85\n1 PEPQ1 14.157140 15.223212 21.4225\n2 PEPQ2 12.720584 16.486673 22.0655\n3 PEPQ3 11.396656 16.132169 23.0420\n4 PEPQ4 11.597471 12.848352 19.0825\n5 PEPQ5  8.263425  8.403498 14.9125",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "hexagon_metrics": {
+      "keys": [
+        "hexagon_metrics"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nhex <- hexagon_metrics(las, ~list(zmax = max(Z)), area = 400)\nhex\nplot(hex[\"zmax\"])",
+      "out": "Simple feature collection with 168 features and 1 field\nGeometry type: POLYGON\nDimension:     XY\nBounding box:  xmin: 684744.9 ymin: 5017761 xmax: 685013.5 ymax: 5018027\nProjected CRS: NAD83 / UTM zone 17N\nFirst 10 features:\n   zmax                       geometry\n1    NA POLYGON ((684755.6 5017779,...\n2    NA POLYGON ((684755.6 5017817,...\n3    NA POLYGON ((684755.6 5017854,...\n4    NA POLYGON ((684755.6 5017891,...\n5    NA POLYGON ((684755.6 5017928,...\n6    NA POLYGON ((684755.6 5017965,...\n7  0.10 POLYGON ((684755.6 5018003,...\n8  0.13 POLYGON ((684766.4 5017761,...\n9  1.03 POLYGON ((684766.4 5017798,...\n10 0.41 POLYGON ((684766.4 5017835,...",
+      "img": "hexagon_metrics.png",
+      "note": null,
+      "secs": 0.2
+    },
+    "polygon_metrics": {
+      "keys": [
+        "polygon_metrics"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nplots <- sf::st_read(system.file(\"extdata\", \"efi_plot.shp\", package = \"lidR\"), quiet = TRUE)\npolys <- sf::st_buffer(plots, 20)\npm <- polygon_metrics(las, ~list(zmax = max(Z), n = length(Z)), polys)\nsf::st_drop_geometry(pm)",
+      "out": "   zmax    n\n1 26.61 1798\n2 25.80 1854\n3 26.40 2507\n4 26.62 2161\n5 22.45 1319",
+      "img": null,
+      "note": null,
+      "secs": 0.4
+    },
+    "voxel_metrics": {
+      "keys": [
+        "voxel_metrics"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nvm <- voxel_metrics(las, ~list(N = length(Z)), res = 4)\nhead(vm)",
+      "out": "        X       Y     Z     N\n    <num>   <num> <num> <int>\n1: 481350 3813010     0     7\n2: 481346 3813010     0    44\n3: 481338 3813010     8     5\n4: 481334 3813006     0    10\n5: 481334 3813010     0     5\n6: 481330 3813010    20    21",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "point_metrics": {
+      "keys": [
+        "point_metrics"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\npm <- point_metrics(las, ~list(imean = mean(Intensity)), k = 7)\nhead(pm, 4)",
+      "out": "   pointID    imean\n     <int>    <num>\n1:       1 156.0000\n2:       2 158.4286\n3:       3 144.8571\n4:       4 139.0000",
+      "img": null,
+      "note": null,
+      "secs": 0.3
+    },
+    "point_eigenvalues": {
+      "keys": [
+        "point_eigenvalues"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nev <- point_eigenvalues(las, k = 20, metrics = TRUE)\nhead(ev, 3)",
+      "out": "   pointID eigen_largest eigen_medium eigen_smallest   curvature  linearity\n     <int>         <num>        <num>          <num>       <num>      <num>\n1:       1     0.4728169    0.4314565    0.007484049 0.008208378 0.08747661\n2:       2     0.5302067    0.3262015    0.009253112 0.010689067 0.38476536\n3:       3     0.5129053    0.3919678    0.006178992 0.006782260 0.23578911\n   planarity sphericity anisotropy\n       <num>      <num>      <num>\n1: 0.8966947 0.01582864  0.9841714\n2: 0.5977827 0.01745190  0.9825481\n3: 0.7521638 0.01204704  0.9879530",
+      "img": null,
+      "note": null,
+      "secs": 0.2
+    },
+    "template_metrics": {
+      "keys": [
+        "template_metrics"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\ntemplate <- terra::rast(terra::ext(sf::st_bbox(las)), resolution = 25, crs = sf::st_crs(las)$wkt)\nm <- template_metrics(las, ~max(Z), template)\nm",
+      "out": "class       : SpatRaster\nsize        : 9, 9, 1  (nrow, ncol, nlyr)\nresolution  : 25.21111, 26.01889  (x, y)\nextent      : 684766.4, 684993.3, 5017773, 5018007  (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 17N (EPSG:26917)\nsource(s)   : memory\nname        :    V1\nmin value   :  0.22\nmax value   : 29.97",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "rumple_index": {
+      "keys": [
+        "rumple_index"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\ntop <- decimate_points(las, highest(1))\nr <- pixel_metrics(top, ~rumple_index(X, Y, Z), res = 15)\nr\nplot(r)",
+      "out": "class       : SpatRaster\nsize        : 7, 6, 1  (nrow, ncol, nlyr)\nresolution  : 15, 15  (x, y)\nextent      : 481260, 481350, 3812910, 3813015  (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 12N (EPSG:26912)\nsource(s)   : memory\nname        :       V1\nmin value   : 4.723745\nmax value   : 9.449192",
+      "img": "rumple_index.png",
+      "note": null,
+      "secs": 0.2
+    },
+    "readLAScatalog": {
+      "keys": [
+        "readLAScatalog"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nctg",
+      "out": "class       : LAScatalog (v1.2 format 1)\nextent      : 684766.4, 684993.3, 5017773, 5018007 (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 17N \narea        : 53133.17 m²\npoints      : 81.6 thousand points\ntype        : airborne\ndensity     : 1.5 points/m²\ndensity     : 1 pulses/m²\nnum. files  : 1 ",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "opt_chunk_size": {
+      "keys": [
+        "opt_chunk_size",
+        "opt_chunk_buffer",
+        "opt_chunk_alignment"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nopt_chunk_size(ctg) <- 100\nopt_chunk_buffer(ctg) <- 15\nopt_chunk_alignment(ctg) <- c(0, 0)\nplot(ctg, chunk_pattern = TRUE)",
+      "out": "Meldung: Be careful, a chunk size smaller than 250 is likely to be irrelevant.",
+      "img": "opt_chunk_size.png",
+      "note": null,
+      "secs": 0.1
+    },
+    "opt_output_files": {
+      "keys": [
+        "opt_output_files",
+        "opt_select",
+        "opt_filter"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nopt_output_files(ctg) <- paste0(tempdir(), \"/{*}_veg\")\nopt_select(ctg) <- \"xyzc\"\nopt_filter(ctg) <- \"-drop_class 2\"\nsummary(ctg)",
+      "out": "class       : LAScatalog (v1.2 format 1)\nextent      : 684766.4, 684993.3, 5017773, 5018007 (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 17N \narea        : 53133.17 m²\npoints      : 81.6 thousand points\ntype        : airborne\ndensity     : 1.5 points/m²\ndensity     : 1 pulses/m²\nnum. files  : 1 \nproc. opt.  : buffer: 30 | chunk: 0\ninput opt.  : select: xyzc | filter: -drop_class 2\noutput opt. : on disk | w2w guaranteed | merging enabled\ndrivers     :\n - Raster : no parameter\n - stars : NA_value = -999999  \n - Spatial : overwrite = FALSE  \n - SpatRaster : overwrite = FALSE  NAflag = -999999  \n - SpatVector : overwrite = FALSE  \n - LAS : no parameter\n - sf : quiet = TRUE  \n - data.frame : no parameter",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "opt_independent_files": {
+      "keys": [
+        "opt_independent_files",
+        "opt_merge"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nopt_independent_files(ctg) <- TRUE\nopt_merge(ctg) <- FALSE\nopt_chunk_size(ctg)\nopt_chunk_buffer(ctg)\nopt_merge(ctg)",
+      "out": "[1] 0\n[1] 0\n[1] FALSE",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "set_lidr_threads": {
+      "keys": [
+        "set_lidr_threads"
+      ],
+      "code": "set_lidr_threads(2)\nget_lidr_threads()",
+      "out": "[1] 2",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "catalog_retile": {
+      "keys": [
+        "catalog_retile"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nopt_chunk_size(ctg) <- 120\nopt_chunk_buffer(ctg) <- 0\nopt_output_files(ctg) <- paste0(tempdir(), \"/kachel_{XLEFT}_{YBOTTOM}\")\ntiles <- catalog_retile(ctg)\nbasename(tiles$filename)\nplot(tiles)",
+      "out": "Meldung: Be careful, a chunk size smaller than 250 is likely to be irrelevant.\n[1] \"kachel_684720_5017680.las\" \"kachel_684840_5017680.las\"\n[3] \"kachel_684960_5017680.las\" \"kachel_684720_5017800.las\"\n[5] \"kachel_684840_5017800.las\" \"kachel_684960_5017800.las\"\n[7] \"kachel_684720_5017920.las\" \"kachel_684840_5017920.las\"\n[9] \"kachel_684960_5017920.las\"",
+      "img": "catalog_retile.png",
+      "note": null,
+      "secs": 2.1
+    },
+    "catalog_intersect": {
+      "keys": [
+        "catalog_intersect",
+        "catalog_select"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nopt_chunk_size(ctg) <- 120; opt_chunk_buffer(ctg) <- 0\nopt_output_files(ctg) <- paste0(tempdir(), \"/t_{XLEFT}_{YBOTTOM}\")\ntiles <- catalog_retile(ctg)\nplots <- sf::st_read(system.file(\"extdata\", \"efi_plot.shp\", package = \"lidR\"), quiet = TRUE)\nsub <- catalog_intersect(tiles, sf::st_buffer(plots[1, ], 5))\nbasename(sub$filename)\n# catalog_select(tiles) wählt Kacheln interaktiv auf der Karte",
+      "out": "Meldung: Be careful, a chunk size smaller than 250 is likely to be irrelevant.\n[1] \"t_684960_5017800.las\"",
+      "img": null,
+      "note": null,
+      "secs": 2.2
+    },
+    "catalog_map": {
+      "keys": [
+        "catalog_map"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nopt_chunk_size(ctg) <- 120\nopt_chunk_buffer(ctg) <- 10\nhoehe <- function(las) pixel_metrics(las, ~max(Z), res = 10)\nout <- catalog_map(ctg, hoehe)\nout",
+      "out": "Meldung: Be careful, a chunk size smaller than 250 is likely to be irrelevant.\nclass       : SpatRaster\nsize        : 24, 24, 1  (nrow, ncol, nlyr)\nresolution  : 10, 10  (x, y)\nextent      : 684760, 685000, 5017770, 5018010  (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 17N (EPSG:26917)\nsource(s)   : memory\nname        :    V1\nmin value   :     0\nmax value   : 29.97",
+      "img": null,
+      "note": null,
+      "secs": 2.6
+    },
+    "catalog_apply": {
+      "keys": [
+        "catalog_apply"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nopt_chunk_size(ctg) <- 120\nopt_chunk_buffer(ctg) <- 10\nf_chunk <- function(chunk) {\n  las <- readLAS(chunk)\n  if (is.empty(las)) return(NULL)\n  las <- filter_poi(las, buffer == 0)        # Puffer entfernen\n  data.frame(n = npoints(las), zmax = max(las$Z))\n}\nres <- catalog_apply(ctg, f_chunk)\ndo.call(rbind, res)",
+      "out": "Meldung: Be careful, a chunk size smaller than 250 is likely to be irrelevant.\n      n  zmax\n1  1653 15.29\n2  3060 21.35\n3   965 17.86\n4 11489 29.14\n5 24240 28.63\n6  6171 26.61\n7 12687 28.18\n8 17683 29.97\n9  3642 24.12",
+      "img": null,
+      "note": null,
+      "secs": 2.4
+    },
+    "plugins": {
+      "keys": [
+        "plugins"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nmba <- function(n = 1, m = 1, h = 8, extend = TRUE) {\n  f <- function(gnd, where) {\n    MBA::mba.points(gnd@data, where, n, m, h, extend)$xyz.est[, 3]\n  }\n  plugin_dtm(f)\n}\ndtm <- rasterize_terrain(las, res = 1, algorithm = mba(h = 6))\nplot(dtm, col = gray(1:50 / 50))",
+      "out": "",
+      "img": "plugins.png",
+      "note": null,
+      "secs": 0.2
+    },
+    "segment_shapes": {
+      "keys": [
+        "segment_shapes",
+        "shp_plane"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- segment_shapes(las, shp_plane(th1 = 25, th2 = 6, k = 25), \"planar\")\ntable(las$planar)",
+      "out": "FALSE  TRUE \n75115  6475 ",
+      "img": null,
+      "note": null,
+      "secs": 0.4
+    },
+    "segment_snags": {
+      "keys": [
+        "segment_snags",
+        "wing2015"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f, select = \"xyzi\", filter = \"-keep_first\")\nbbpr <- matrix(c(0.80, 0.80, 0.70, 0.85, 0.85, 0.60,       # Wing et al. 2015,\n                 0.80, 0.80, 0.60, 0.90, 0.90, 0.55), 3, 4) # Tabelle 2\nlas <- segment_snags(las, wing2015(neigh_radii = c(1.5, 1, 2), BBPRthrsh_mat = bbpr))\ntable(las$snagCls)",
+      "out": "    0     1     3     4 \n37267   234   118    38 ",
+      "img": null,
+      "note": null,
+      "secs": 0.2
+    },
+    "knn": {
+      "keys": [
+        "knn"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nnn <- knn(las, k = 5)\nstr(nn)",
+      "out": "List of 2\n $ nn.index: int [1:37657, 1:5] 13369 5 4 3 13369 37647 13094 13512 37352 36859 ...\n $ nn.dist : num [1:37657, 1:5] 0.793 0.324 0.298 0.298 0.169 ...",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "knn_distance": {
+      "keys": [
+        "knn_distance"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- knn_distance(las, k = 10)\nsummary(las$distance)",
+      "out": "   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n 0.4345  0.7930  0.9746  1.0731  1.2243  6.8737 ",
+      "img": null,
+      "note": null,
+      "secs": 0.1
+    },
+    "connected_components": {
+      "keys": [
+        "connected_components"
+      ],
+      "code": "f <- system.file(\"extdata\", \"dbh.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- connected_components(las, res = 0.02, min_pts = 20)\ntable(las$clusterID)",
+      "out": "   0    1    6    7    8   10   12 \n  48 1070   21  113   54   42   21 ",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "fit_circle": {
+      "keys": [
+        "fit_circle"
+      ],
+      "code": "f <- system.file(\"extdata\", \"dbh.laz\", package = \"lidR\")\nlas <- readLAS(f)                       # TLS-Schnitt durch einen Stamm\nxyz <- as.matrix(las@data[, .(X, Y, Z)])\ncircle <- fit_circle(xyz)\nc(x = circle$center_x[[1]], y = circle$center_y[[1]], radius = circle$radius[[1]])\nwith(payload(las), plot(X, Y, asp = 1, pch = 20, cex = 0.4))\nsymbols(circle$center_x, circle$center_y, circles = circle$radius,\n        inches = FALSE, add = TRUE, fg = \"red\", lwd = 2)",
+      "out": "          x           y      radius \n101.4533065 152.0213065   0.1454745 ",
+      "img": "fit_circle.png",
+      "note": null,
+      "secs": 0
+    },
+    "st_concave_hull": {
+      "keys": [
+        "st_concave_hull"
+      ],
+      "code": "f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nhull <- st_concave_hull(las)\nsf::st_area(hull)\nplot(hull, col = \"grey90\")",
+      "out": "7967.991 [m^2]",
+      "img": "st_concave_hull.png",
+      "note": null,
+      "secs": 0.2
+    },
+    "catalog_boundaries": {
+      "keys": [
+        "catalog_boundaries"
+      ],
+      "code": "f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nb <- catalog_boundaries(ctg, concavity = 1, length_threshold = 15)\nsf::st_area(b)\nplot(b, col = \"grey90\")",
+      "out": "52995.47 [m^2]",
+      "img": "catalog_boundaries.png",
+      "note": null,
+      "secs": 0.4
+    },
+    "interpret_waveform": {
+      "keys": [
+        "interpret_waveform"
+      ],
+      "code": "las <- readLAS(\"waveform.las\", select = \"xyzW\")\nfwf <- interpret_waveform(las)",
+      "out": "",
+      "img": null,
+      "note": "Braucht eine Datei mit Full-Waveform-Daten. Die Beispieldaten von lidR enthalten keine, deshalb keine Ausgabe.",
+      "secs": 0
+    }
+  }
+}

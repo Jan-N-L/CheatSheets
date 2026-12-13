@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cheatsheets</title>
+<meta name="description" content="Kurzreferenzen zu R- und Python-Paketen mit lauffähigen Beispielen und echten Ausgaben.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/cheatsheet.css">
+<style>
+.grid{max-width:1240px;margin:28px auto 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.card{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:clip;text-decoration:none;padding:0 18px 18px}
+.card:hover,.card:focus-visible{border-color:var(--c);outline:none;box-shadow:0 0 0 2px var(--c)}
+.card .band{display:block;height:10px;background:var(--c);margin:0 -18px 8px}
+.card b{font-size:22px;line-height:1.2}
+.card .d{color:var(--mut)}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.facts i{font-style:normal;font-size:14px;border:1px solid var(--line);border-radius:12px;padding:1px 9px;background:var(--code)}
+.empty{max-width:1240px;margin:28px auto}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+<h1>Cheatsheets</h1>
+<p class="lead">Kurzreferenzen zu R- und Python-Paketen. Ein Klick auf eine Funktion zeigt ein lauffähiges Beispiel mit echter Ausgabe und Links zu Referenz und Buch.</p>
+</div></header>
+<main>
+<div class="grid"><a class="card" href="lidR/index.html" style="--c:#1d5a2b">
+<span class="band"></span><b>lidR Cheatsheet</b><span class="d">Airborne-LiDAR in R: lesen, Boden klassieren, DTM, CHM, Einzelbäume, Metriken, LAScatalog.</span>
+<span class="facts"><i>R</i><i>lidR 4.3.4</i><i>138 Funktionen</i><i>95 Beispiele</i><i>Stand 2026-12-13</i></span></a></div>
+<p class="foot">Bausteine für neue Cheatsheets: <a class="lk" href="shared/bausteine.html">Übersicht der Bausteine</a>. Neues Cheatsheet: <code>python tools/new_sheet.py</code> (siehe README.md).</p>
+</main>
+</body>
+</html>

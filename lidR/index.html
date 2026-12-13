@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>lidR Cheatsheet</title>
+<meta name="claude:search" content="Deutschsprachiges Cheatsheet zum R-Paket lidR für LiDAR-Punktwolken im Stil der tidyverse-Cheatsheets. Fasst das lidRbook zusammen: Lesen, Filtern, Bodenklassifikation, DTM, Normalisierung, CHM, Einzelbäume, Metriken, ABA und LAScatalog. Ein Klick auf eine Funktion öffnet ein Fenster mit lauffähigem Beispiel, echter Ausgabe und Links zu Referenz und Buchabschnitt. Dazu Suche mit Treffer-Navigation und Umschalter Punktwolke oder CHM. Auch Spickzettel oder Kurzreferenz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/cheatsheet.css">
+<style>
+/* VOICE: sachliche Nachschlage-Referenz, dicht aber ruhig, gut lesbar bei Leseschwäche
+   IDEA: gedrucktes tidyverse-Cheatsheet: farbiges Kapitelband, Piktogramm vor jeder Funktion
+   PICTURE: Seitenansicht einer Waldpunktwolke auf Schwarz (wie der lidR-Viewer), die von links nach rechts die Pipeline durchläuft
+   COLOUR and TYPE: schwarzes Band mit lidR-Höhenfarben, warmweisser Grund, je Kapitel eine satte Farbe; Atkinson Hyperlegible Next + Mono
+   LAYOUT: Titel, breites Pipeline-Bild, Navigation mit Suche, Kapitelkarten: Funktionen links, Grafik rechts */
+.las{font-family:"Atkinson Hyperlegible Mono",ui-monospace,monospace;font-size:14px}
+.las td,.las th{padding:5px 7px;text-align:right;white-space:nowrap}
+.las th{font-size:13px}
+.las .off{opacity:.28;text-decoration:line-through}
+.las tr.drop td{opacity:.28}
+.las tr.keep td{background:color-mix(in srgb,var(--c) 10%,transparent)}
+.hdr{border:1.5px solid var(--c);border-radius:8px 8px 0 0;padding:6px 10px;font-size:14.5px;background:color-mix(in srgb,var(--c) 12%,transparent)}
+.lettr{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px 14px;font-size:15px;margin:0;padding:0;list-style:none}
+.lettr code{font-weight:700;display:inline-block;min-width:2.2em}
+.cls{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0;padding:0;list-style:none}
+.cls li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:15px}
+.cls b{display:inline-grid;place-items:center;min-width:28px;height:24px;border-radius:5px;color:#fff;font-size:14px}
+.cls code{font-size:13.5px;color:var(--mut)}
+.pals{display:grid;gap:8px;margin:6px 0}
+.pals div{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:10px;font-size:15px}
+.pals i{height:18px;border-radius:4px;display:block;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+<div class="in">
+<p class="meta"><a href="../index.html">← Alle Cheatsheets</a></p>
+<h1>lidR Cheatsheet</h1>
+<p class="lead">Airborne-LiDAR in R, von der LAS-Datei bis zur Baumkarte. Jede Funktion ist mit der offiziellen Referenz verlinkt, jedes Kapitel mit dem passenden Kapitel im lidRbook.</p>
+<p class="meta">Grundlage: <a href="https://r-lidar.github.io/lidRbook/index.html">lidRbook</a> (Roussel, Goodbody, Tompalski) und Referenzhandbuch <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html">lidR 4.3.4</a>. Stand Dezember 2026.</p>
+<div class="pipe"><div class="w">
+<svg id="hero" viewBox="0 0 1000 300" role="img" aria-label="Seitenansicht einer simulierten Waldpunktwolke in fünf Abschnitten: Rohdaten, klassierter Boden, DTM, normalisierte Höhen, CHM und Einzelbäume"></svg>
+<ol class="steps">
+<li><a href="#io"><b>1</b><code>readLAS()</code><span>Rohdaten lesen und prüfen</span></a></li>
+<li><a href="#gnd"><b>2</b><code>classify_ground()</code><span>Bodenpunkte klassieren (braun)</span></a></li>
+<li><a href="#dtm"><b>3</b><code>rasterize_terrain()</code><span>DTM als Raster (Stufenlinie)</span></a></li>
+<li><a href="#norm"><b>4</b><code>normalize_height()</code><span>Höhe über Boden, gefärbt mit height.colors()</span></a></li>
+<li><a href="#trees"><b>5</b><code>segment_trees()</code><span>CHM (Linie), Baumspitzen (+) und Kronen</span></a></li>
+</ol>
+<p class="meta">Schematische Darstellung mit simulierter Punktwolke, gilt für alle Grafiken dieser Seite.</p>
+</div></div>
+</div>
+</header>
+
+<nav class="nav" aria-label="Kapitel">
+<div class="in">
+<div class="scroll">
+<a href="#io">Lesen</a><a href="#edit">Bearbeiten</a><a href="#view">Darstellen</a><a href="#gnd">Boden</a><a href="#dtm">DTM</a><a href="#norm">Normalisieren</a><a href="#chm">CHM</a><a href="#trees">Bäume</a><a href="#metrics">Metriken</a><a href="#aba">ABA</a><a href="#ctg">LAScatalog</a><a href="#dev">Eigene Tools</a><a href="#more">Mehr</a><a href="#notes">Buch vs. Paket</a><a href="#src">Quellen</a>
+</div>
+<div class="srch" role="search"><label for="q" class="vh">Seite durchsuchen</label><input id="q" type="search" placeholder="Suchen, z.B. clip" autocomplete="off" title="Enter: nächster Treffer, Shift+Enter: vorheriger, Esc: löschen, Taste / springt hierher"><button type="button" class="qb" id="qprev" aria-label="Vorheriger Treffer" disabled>↑</button><button type="button" class="qb" id="qnext" aria-label="Nächster Treffer" disabled>↓</button><span id="hits" aria-live="polite"></span></div>
+</div>
+</nav>
+
+<main>
+
+<section class="sec" id="io" style="--c:#1d5fd0">
+<header><h2>Lesen, prüfen, schreiben</h2><a href="https://r-lidar.github.io/lidRbook/io.html">Buch: Kapitel 2 ↗</a></header>
+<div class="body">
+<div>
+<div class="r"><svg class="i"><use href="#i-file"/></svg><div><code>las &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#readLAS">readLAS</a>("datei.laz")</code><p>Liest LAS oder LAZ. Ergebnis: Objekt der Klasse LAS mit Header und Punkttabelle. Mehrere Dateien werden zu einer Wolke.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-cols"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#readLAS">readLAS</a>(f, select = "xyzi")</code><p>Lädt nur gewählte Attribute (Spalten). Spart viel Arbeitsspeicher. X, Y, Z werden immer geladen.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-rows"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#readLAS">readLAS</a>(f, filter = "-keep_first -drop_z_below 5")</code><p>Filtert Punkte schon beim Lesen (Zeilen, auf C++-Ebene). Schneller und sparsamer als <code style="display:inline">filter_poi()</code> danach.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-info"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#readLAS">readLAS</a>(filter = "-help")</code><p>Listet alle Filterbefehle von LASlib auf (dieselben wie in LAStools).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-file"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#readLAS">readALS</a>(f) · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#readLAS">readTLS</a>(f)</code><p>Registriert den Datentyp (luftgestützt oder terrestrisch), damit lidR den schnellsten räumlichen Index wählt. Ersetzt seit lidR 4.2.0 <code style="display:inline">readALSLAS()</code>, <code style="display:inline">readTLSLAS()</code> usw.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-file"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#readLAS">readMSLAS</a>(f1, f2, f3)</code><p>Multispektrale Daten aus drei Dateien zu einer Wolke. Der Kanal steht im Attribut ScannerChannel.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-globe"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#readLAS">readLAS</a>(url, filter = "-max_depth 0")</code><p>COPC-Datei (.copc.laz), auch über das Netz: lädt nur die gröbste Stufe. Grössere depth bedeutet mehr Punkte. Braucht rlas ab Version 1.9.0.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-info"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#readLASheader">readLASheader</a>(f)</code><p>Liest nur den Header: Ausdehnung, CRS, Punktformat, Anzahl Punkte.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-check"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#las_check">las_check</a>(las)</code><p>Prüft gegen die ASPRS-Spezifikation: doppelte Punkte, ungültige ReturnNumber, CRS und mehr. Immer zuerst ausführen; beim Lesen wird nur grob geprüft.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-info"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#tools">print</a>(las) · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#tools">summary</a>(las)</code><p>Kurze bzw. ausführliche Übersicht.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-cols"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#las_utilities">header</a>(las) · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#las_utilities">payload</a>(las)</code><p>Header-Objekt bzw. Punkttabelle als data.frame, zum Beispiel für ggplot2.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-globe"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#st_crs">st_crs</a>(las) · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#st_crs">epsg</a>(las) &lt;- 2056</code><p>Koordinatensystem lesen oder setzen (2056 = CH1903+/LV95).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-sum"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#tools">npoints</a>(las) · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#tools">density</a>(las) · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#st_area">st_area</a>(las)</code><p>Anzahl Punkte, Punktdichte pro m², abgedeckte Fläche.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-save"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#writeLAS">writeLAS</a>(las, "out.laz", index = FALSE)</code><p>Schreibt LAS oder LAZ; die Endung entscheidet über die Kompression.</p></div></div>
+</div>
+<div>
+<figure>
+<h3 style="margin-top:6px">readLAS-Baukasten</h3>
+<div class="hdr">Header: Ausdehnung, CRS, Punktformat, Skalierung</div>
+<div class="scroll"><table class="las" id="lastab" aria-label="Beispiel-Punkttabelle"></table></div>
+<p style="margin:10px 0 0;font-size:15px"><b>select</b> wählt Spalten:</p>
+<div class="chips" id="selc"></div>
+<p style="margin:4px 0 0;font-size:15px"><b>filter</b> wählt Zeilen (alle Bedingungen müssen gelten):</p>
+<div class="chips" id="filc"></div>
+<pre id="lasout" class="cp"></pre>
+<figcaption id="lascap">Beispieldaten, Koordinaten gekürzt.</figcaption>
+</figure>
+<h3>select-Kürzel</h3>
+<ul class="lettr">
+<li><code>i</code>Intensity</li><li><code>t</code>gpstime</li><li><code>a</code>ScanAngle</li><li><code>r</code>ReturnNumber</li><li><code>n</code>NumberOfReturns</li><li><code>c</code>Classification</li><li><code>s k w</code>Flags: synthetic, keypoint, withheld</li><li><code>o</code>Overlap (Format 6+)</li><li><code>u</code>UserData</li><li><code>p</code>PointSourceID</li><li><code>e</code>EdgeOfFlightline</li><li><code>d</code>ScanDirectionFlag</li><li><code>R G B</code>Farbkanäle</li><li><code>N</code>Nahinfrarot</li><li><code>C</code>ScannerChannel (6+)</li><li><code>W</code>Full Waveform</li><li><code>0</code>alle Extra Bytes</li><li><code>1</code>bis <code>9</code> einzelne Extra Bytes</li><li><code>*</code>alles</li><li><code>* -i -a</code>alles ausser i und a</li>
+</ul>
+<h3>Remote-Dateien (Präfix vor dem Pfad)</h3>
+<table class="stack"><thead><tr><th>Präfix</th><th>Dienst</th><th>Anmeldung</th></tr></thead><tbody>
+<tr><td><code>/vsicurl/</code></td><td>HTTP, HTTPS</td><td>keine oder .netrc</td></tr>
+<tr><td><code>/vsis3/</code></td><td>Amazon S3</td><td>AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY</td></tr>
+<tr><td><code>/vsigs/</code></td><td>Google Cloud Storage</td><td>GOOGLE_APPLICATION_CREDENTIALS</td></tr>
+<tr><td><code>/vsiaz/</code></td><td>Azure Blob Storage</td><td>AZURE_STORAGE_ACCOUNT, AZURE_STORAGE_ACCESS_KEY</td></tr>
+</tbody></table>
+</div>
+</div>
+</section>
+
+<section class="sec" id="edit" style="--c:#6741d9">
+<header><h2>Bearbeiten und filtern</h2><a href="https://r-lidar.github.io/lidRbook/io.html#sec-filter">Buch: Kapitel 2 ↗</a></header>
+<div class="body">
+<div>
+<div class="r"><svg class="i"><use href="#i-rows"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#filters">filter_poi</a>(las, Classification == 2L, Z &gt; 0)</code><p>Punkte mit beliebigen R-Ausdrücken wählen. Mehrere Bedingungen gelten zusammen (wie <code style="display:inline">&amp;</code>).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-echo"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#filters">filter_first</a>(las) · filter_last() · filter_firstlast() · filter_firstofmany() · filter_single() · filter_nth(las, n)</code><p>Echos wählen: erste, letzte, erste und letzte, erste von mehreren, Einzelechos, n-tes Echo.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-gnd"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#filters">filter_ground</a>(las) · remove_ground() · remove_noise() · remove_water()</code><p>Nur Boden (Klasse 2) behalten bzw. Boden, Rauschen (7, 18) oder Wasser (9) entfernen.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-thin"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#filters">filter_duplicates</a>(las)</code><p>Doppelte Punkte entfernen (las_check() meldet sie).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-clipc"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#clip">clip_circle</a>(las, xcenter, ycenter, radius)</code><p>Kreisausschnitt, etwa eine Probefläche. Mit Vektoren für x, y entsteht eine Liste von Ausschnitten.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-clipr"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#clip">clip_rectangle</a>(las, xleft, ybottom, xright, ytop)</code><p>Rechteck nach Koordinaten.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-clipr"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#clip">clip_roi</a>(las, geometry) · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#clip">clip_polygon</a>(las, xpoly, ypoly)</code><p>Ausschnitt mit sf- oder sp-Geometrien (Polygone, Punkte mit radius, bbox).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-trans"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#clip">clip_transect</a>(las, p1, p2, width = 5, xz = TRUE)</code><p>Querprofil zwischen zwei Punkten. <code style="display:inline">xz = TRUE</code> dreht es in die XZ-Ebene, bereit für ein 2D-Diagramm.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-cols"/></svg><div><code>las$Z · las@data · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#Extract">las[1:100]</a></code><p>Attribut lesen oder ändern, Punkttabelle (data.table), Punkte nach Index.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-add"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#add_attribute">add_attribute</a>(las, x, "name")</code><p>Neue Spalte nur in R. Wird von writeLAS() nicht geschrieben.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-add"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#add_attribute">add_lasattribute</a>(las, x, "name", "Beschreibung")</code><p>Neue Spalte als Extra Bytes mit aktualisiertem Header; wird mitgeschrieben. Für Farben: <code style="display:inline">add_lasrgb(las, R, G, B)</code>.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-grid"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#merge_spatial">merge_spatial</a>(las, source, attribute = NULL)</code><p>Werte aus einem Raster (etwa RGB-Orthofoto) oder Polygon-Attribute auf die Punkte übertragen.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-rows"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#classify">classify_poi</a>(las, LASBUILDING, poi = ~Z &gt; 2, roi = polys)</code><p>Klasse setzen nach Bedingung (Formel) und/oder Polygon.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-thin"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#decimate_points">decimate_points</a>(las, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#sample_homogenize">homogenize</a>(density = 5, res = 5))</code><p>Ausdünnen. Weitere Algorithmen: <a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#sample_random">random(density)</a>, <a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#sample_maxima">highest(res)</a>, <a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#sample_maxima">lowest(res)</a>, <a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#sample_per_voxel">random_per_voxel(res, n)</a>, <a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#sample_per_voxel">barycenter_per_voxel(res)</a>.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-cube"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#voxelize_points">voxelize_points</a>(las, res = 1) · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#smooth_height">smooth_height</a>(las, size = 2)</code><p>Ein Punkt pro Voxel bzw. Höhen glätten (rückgängig mit unsmooth_height()).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-echo"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#identify">retrieve_pulses</a>(las) · retrieve_flightlines(las) · retrieve_scanlines(las)</code><p>Fügt pulseID, flightlineID bzw. scanlineID hinzu.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-info"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#las_utilities">las_rescale</a>(las, 0.01, 0.01, 0.01) · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#las_utilities">las_update</a>(las)</code><p>Skalierung ändern bzw. Header nach Änderungen aktualisieren.</p></div></div>
+</div>
+<div>
+<h3 style="margin-top:6px">ASPRS-Klassen als Konstanten</h3>
+<ul class="cls">
+<li><b style="background:#6b7280">1</b>Unklassiert <code>LASUNCLASSIFIED</code></li>
+<li><b style="background:#8a4f1d">2</b>Boden <code>LASGROUND</code></li>
+<li><b style="background:#74b816">3</b>Niedrige Veg. <code>LASLOWVEGETATION</code></li>
+<li><b style="background:#37b24d">4</b>Mittlere Veg. <code>LASMEDIUMVEGETATION</code></li>
+<li><b style="background:#1b6e2e">5</b>Hohe Veg. <code>LASHIGHVEGETATION</code></li>
+<li><b style="background:#c92a2a">6</b>Gebäude <code>LASBUILDING</code></li>
+<li><b style="background:#495057">7</b>Tiefpunkt (Rauschen) <code>LASLOWPOINT</code></li>
+<li><b style="background:#1c7ed6">9</b>Wasser <code>LASWATER</code></li>
+<li><b style="background:#5f3dc4">11</b>Strassenoberfläche <code>LASROADSURFACE</code></li>
+<li><b style="background:#e67700">14</b>Leiterseil <code>LASWIRECONDUCTOR</code></li>
+<li><b style="background:#862e9c">17</b>Brücke <code>LASBRIGDE</code></li>
+<li><b style="background:#212529">18</b>Hohes Rauschen <code>LASNOISE</code></li>
+</ul>
+<p style="font-size:15px;color:var(--mut)">Weitere: 0 <code>LASNONCLASSIFIED</code>, 8 <code>LASKEYPOINT</code>, 10 <code>LASRAIL</code>, 13 <code>LASWIREGUARD</code>, 15 <code>LASTRANSMISSIONTOWER</code>. <code>LASBRIGDE</code> ist im Paket wirklich so geschrieben.</p>
+<div class="tip"><b>Lesen oder danach filtern?</b> <code>readLAS(f, filter = "-keep_first")</code> und <code>filter_poi(readLAS(f), ReturnNumber == 1L)</code> liefern dasselbe. Der Filter beim Lesen ist schneller und braucht weniger Speicher; nutze ihn, wann immer möglich.</div>
+<pre class="cp">veg    &lt;- filter_poi(las, Classification == LASHIGHVEGETATION)
+nonveg &lt;- filter_poi(las, Classification != LASHIGHVEGETATION)
+plots  &lt;- clip_circle(las, x = c(338700, 338900),
+                      y = c(5238650, 5238700), radius = 11.28)</pre>
+</div>
+</div>
+</section>
+
+<section class="sec" id="view" style="--c:#b0307e">
+<header><h2>Darstellen</h2><a href="https://r-lidar.github.io/lidRbook/view.html">Buch: Kapitel 3 ↗</a></header>
+<div class="body">
+<div>
+<div class="r"><svg class="i"><use href="#i-cube"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot">plot</a>(las)</code><p>Interaktive 3D-Ansicht mit rgl. Gut für eigene, publikationsreife Bilder; laut Buch ab etwa 10 Mio. Punkten zäh.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-pal"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot">plot</a>(las, color = "Intensity", breaks = "quantile", bg = "white")</code><p>Nach Attribut färben. <code style="display:inline">breaks = "quantile"</code> verhindert, dass Ausreisser die Farbskala zerdrücken.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-pal"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot">plot</a>(las, color = "RGB") · color = "Classification" · color = "treeID"</code><p>Echte Farben, ASPRS-Klassen oder segmentierte Bäume (dazu <code style="display:inline">pal = pastel.colors(200)</code>).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-cube"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot">plot</a>(las, size = 3, axis = TRUE, legend = TRUE)</code><p>Punktgrösse, Achsen und Farblegende.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-hill"/></svg><div><code>x &lt;- plot(las); <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot_3d">add_dtm3d</a>(x, dtm); <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot_3d">add_treetops3d</a>(x, ttops)</code><p>DTM oder Baumspitzen in die Szene legen.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-cube"/></svg><div><code>x &lt;- plot(nonveg, color = "Classification"); plot(veg, add = x)</code><p>Zwei Wolken mit unterschiedlicher Palette überlagern.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-globe"/></svg><div><code>offsets &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot">plot</a>(las)</code><p>rgl rechnet mit 32-Bit-Zahlen, deshalb verschiebt lidR die Wolke nahe (0, 0). Eigene rgl-Objekte um <code style="display:inline">offsets</code> verschieben.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-hill"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot_3d">plot_dtm3d</a>(dtm, bg = "white")</code><p>DTM-Raster als 3D-Oberfläche.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-cube"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot">plot</a>(<a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#voxelize_points">voxelize_points</a>(las, 6), voxel = TRUE)</code><p>Voxel als Würfel zeichnen (auch für voxel_metrics()).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-tiles"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot">plot</a>(ctg, chunk_pattern = TRUE) · plot(ctg, mapview = TRUE)</code><p>Kachelkatalog: Verarbeitungsmuster bzw. interaktive Karte.</p></div></div>
+<h3>2D-Querschnitt mit ggplot2</h3>
+<pre class="cp">tr &lt;- clip_transect(las, c(273457, 5274357), c(273542, 5274542),
+                    width = 5, xz = TRUE)
+ggplot(payload(tr), aes(X, Z, color = Z)) +
+  geom_point(size = 0.5) + coord_equal() + theme_minimal() +
+  scale_color_gradientn(colours = height.colors(50))</pre>
+</div>
+<div>
+<h3 style="margin-top:6px">Paletten von lidR</h3>
+<div class="pals">
+<div><code><a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot">height.colors(n)</a></code><i style="background:linear-gradient(90deg,#0000ff,#00eeee,#ffff00,#ff0000)"></i></div>
+<div><code><a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot">forest.colors(n)</a></code><i style="background:linear-gradient(90deg,#006400,#90ee90)"></i></div>
+<div><code><a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot">pastel.colors(n)</a></code><i style="background:linear-gradient(90deg,#e6a5b5 0 12%,#a9c9ef 12% 25%,#b9dca0 25% 37%,#ead49a 37% 50%,#c8b2e8 50% 62%,#9fd9cf 62% 75%,#efbf9f 75% 87%,#b3bdf2 87%)"></i></div>
+<div><code><a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot">random.colors(n)</a></code><i style="background:linear-gradient(90deg,#f6e7ea 0 12%,#e3f4f8 12% 25%,#f8f2dd 25% 37%,#e6f8e2 37% 50%,#efe4f9 50% 62%,#fbe8dc 62% 75%,#e0ecfb 75% 87%,#f4f7de 87%)"></i></div>
+</div>
+<p style="font-size:15px;color:var(--mut);margin-top:0">pastel und random ziehen Zufallsfarben, die Streifen zeigen nur Beispiele.</p>
+<h3>lidRviewer: für sehr grosse Wolken</h3>
+<pre class="cp">install.packages("lidRviewer", repos = "https://r-lidar.r-universe.dev")
+library(lidRviewer)   # ersetzt plot()
+plot(las)</pre>
+<ul class="keys">
+<li><kbd>r</kbd><kbd>g</kbd><kbd>b</kbd>RGB</li><li><kbd>z</kbd>Höhe</li><li><kbd>i</kbd>Intensität</li><li><kbd>c</kbd>Klasse</li><li><kbd>+</kbd><kbd>-</kbd>Punktgrösse</li><li><kbd>l</kbd>Eye-Dome-Lighting</li><li><kbd>Ctrl</kbd>+ Mausrad: Punktbudget</li><li>Links ziehen: drehen, rechts: verschieben</li>
+</ul>
+<div class="tip">lidRviewer zeigt Hunderte Millionen Punkte, blockiert aber die R-Session, erlaubt nur ein Fenster und keine eigenen Geometrien. Nicht auf CRAN.</div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="gnd" style="--c:#8a4f1d">
+<header><h2>Bodenklassifikation</h2><a href="https://r-lidar.github.io/lidRbook/gnd.html">Buch: Kapitel 4 ↗</a></header>
+<div class="body">
+<div>
+<div class="r"><svg class="i"><use href="#i-noise"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#classify">classify_noise</a>(las, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#noise_sor">sor</a>(k = 10, m = 3))</code><p>Statistischer Ausreisserfilter: markiert Ausreisser als Klasse 18 (LASNOISE).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-noise"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#classify">classify_noise</a>(las, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#noise_ivf">ivf</a>(res = 5, n = 6))</code><p>Isolated Voxel Filter: Punkte in fast leeren Voxeln gelten als Rauschen.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-noise"/></svg><div><code>las &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#filters">remove_noise</a>(las)</code><p>Rauschen entfernen. PTD liefert mit bereinigter Wolke die besten Ergebnisse.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-gnd"/></svg><div><code>las &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#classify">classify_ground</a>(las, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#ptd">ptd</a>(res = 20))</code><p>Progressive TIN Densification (Axelsson 2000), neu seit lidR 4.3.0. Das Buch empfiehlt nur noch diese Methode: genauer, schneller, Parameter leicht verständlich.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-tin"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#ptd">ptd</a>(res = 10, angle = 30, distance = 2, spacing = 0.25)</code><p>Standardwerte. <b>res</b>: Zellgrösse für Seeds (tiefster Punkt je Zelle), muss grösser sein als Gebäude. <b>angle</b>, <b>distance</b>: Kriterien für neue Bodenpunkte. <b>spacing</b>: Mindestabstand, verhindert Überverdichtung.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-gnd"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#classify">classify_ground</a>(las, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#gnd_csf">csf</a>(sloop_smooth = TRUE, class_threshold = 1, cloth_resolution = 1, time_step = 1))</code><p>Cloth Simulation (Zhang et al. 2016): ein Tuch fällt auf die umgedrehte Wolke. Diese Werte verbesserten im Buch das Ergebnis gegenüber <code style="display:inline">csf()</code>.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-gnd"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#classify">classify_ground</a>(las, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#gnd_pmf">pmf</a>(ws = seq(3, 12, 3), th = seq(0.1, 1.5, length.out = 4)))</code><p>Progressive Morphological Filter (Zhang et al. 2003) mit wachsenden Fenstern. <code style="display:inline">util_makeZhangParam()</code> liefert die Werte des Originalartikels.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-gnd"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#classify">classify_ground</a>(las, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#gnd_mcc">mcc</a>(s = 1.5, t = 0.3))</code><p>Multiscale Curvature Classification (Evans und Hudak 2007).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-echo"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#classify">classify_ground</a>(las, ptd(), last_returns = TRUE)</code><p>Standard: nur letzte Echos (inkl. Einzelechos) werden geprüft. FALSE nimmt alle Echos.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-trans"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot">plot</a>(<a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#filters">filter_ground</a>(las))</code><p>Ergebnis prüfen, am besten zusätzlich im Querschnitt mit clip_transect().</p></div></div>
+</div>
+<div>
+<figure class="fig">
+<h3 style="margin-top:6px">So arbeitet PTD</h3>
+<svg id="ptd" viewBox="0 0 420 210" role="img" aria-label="PTD: Seeds als tiefste Punkte je Zelle, Start-TIN, dann Verdichtung mit passenden Bodenpunkten; Vegetationspunkte werden abgelehnt"></svg>
+<div class="lg"><span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="#8a4f1d" stroke="#fff" stroke-width="1.5"/></svg>Seed (tiefster Punkt je Zelle res)</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 9px)"></i>Start-TIN</span><span><i class="sw" style="background:#8a4f1d"></i>TIN nach Verdichtung</span><span><svg width="10" height="10"><circle cx="5" cy="5" r="3" fill="currentColor" opacity=".45"/></svg>abgelehnt</span></div>
+</figure>
+<table class="stack"><thead><tr><th>Gelände</th><th>res</th><th>angle</th><th>distance</th></tr></thead><tbody>
+<tr><td>Siedlung</td><td>50 oder mehr</td><td>30</td><td>2</td></tr>
+<tr><td>Wald</td><td>20 (Buch), 10 (Hilfe)</td><td>30</td><td>2</td></tr>
+<tr><td>Steiles Gebirge</td><td>10</td><td>40</td><td>3</td></tr>
+<tr><td>Sehr flach</td><td>wie Wald</td><td>10 (Buch), ~20 (Hilfe)</td><td>1</td></tr>
+</tbody></table>
+<p style="font-size:15px;color:var(--mut)">Wenige Bodenpunkte (dichter Wald): res erhöhen, damit jede Zelle sicher Boden enthält.</p>
+<h3>Laufzeit laut Buch (Sekunden)</h3>
+<div class="bars" id="bars"></div>
+<div class="tip"><b>Ränder:</b> Jede Methode ist am Rand einer Wolke schwächer, weil Nachbarn fehlen. Mit Puffer rechnen, siehe <a class="lk" href="#ctg">LAScatalog</a>.</div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="dtm" style="--c:#9a6200">
+<header><h2>Digitales Geländemodell (DTM)</h2><a href="https://r-lidar.github.io/lidRbook/dtm.html">Buch: Kapitel 5 ↗</a></header>
+<div class="body">
+<div>
+<div class="r"><svg class="i"><use href="#i-tin"/></svg><div><code>dtm &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#rasterize">rasterize_terrain</a>(las, res = 1, algorithm = <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#dtm_tin">tin</a>())</code><p>Delaunay-Dreiecke der Bodenpunkte, linear interpoliert. Ausserhalb der konvexen Hülle springt <code style="display:inline">knnidw()</code> als Extrapolation ein.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-idw"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#rasterize">rasterize_terrain</a>(las, 1, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#dtm_idw">knnidw</a>(k = 10, p = 2, rmax = 50))</code><p>Inverse Distanzgewichtung der k nächsten Bodenpunkte (Gewicht 1/Distanz^p).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-hill"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#rasterize">rasterize_terrain</a>(las, 1, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#dtm_kriging">kriging</a>(k = 40))</code><p>Kriging über das Paket gstat (Standard k = 10). Wenige Randartefakte, aber sehr langsam.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-gnd"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#rasterize">rasterize_terrain</a>(las, 1, tin(), use_class = c(2L, 9L))</code><p>Standard: Boden (2) und Wasser (9) dienen als Stützpunkte.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-grid"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#rasterize">rasterize_terrain</a>(las, 1, tin(), pkg = "terra")</code><p>Ausgabe als terra-Raster (Standard); "raster" und "stars" sind ebenfalls möglich.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-cube"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot_3d">plot_dtm3d</a>(dtm, bg = "white")</code><p>Ergebnis in 3D prüfen; Randartefakte fallen sofort auf.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-fun"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#rasterize">rasterize_terrain</a>(las, algorithm = mba())</code><p>Eigener Algorithmus über das Plugin-System, siehe <a class="lk" href="#dev">Eigene Tools</a>.</p></div></div>
+<h3>Schummerung (Hillshade) mit terra</h3>
+<pre class="cp">library(terra)
+dtm &lt;- rasterize_terrain(las, algorithm = tin())
+sa  &lt;- terrain(dtm, v = c("slope", "aspect"), unit = "radians")
+hs  &lt;- shade(slope = sa$slope, aspect = sa$aspect)
+plot(hs, col = gray(0:30/30), legend = FALSE)</pre>
+</div>
+<div>
+<figure class="fig">
+<h3 style="margin-top:6px">Drei Interpolationen im Profil</h3>
+<svg id="interp" viewBox="0 0 420 200" role="img" aria-label="Profil mit Bodenpunkten und Lücke: TIN verbindet Punkte gerade, IDW bildet Stufen und Buckel, Kriging ist glatt und sinkt in der Lücke zum Mittelwert"></svg>
+<div class="lg"><span><i class="sw" style="background:#9a6200"></i>tin()</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,#0b7477 0 6px,transparent 6px 10px)"></i>knnidw(k = 4)</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,#7048e8 0 2px,transparent 2px 5px)"></i>kriging()</span><span><i class="sw" style="background:color-mix(in srgb,var(--ink) 25%,transparent);height:8px"></i>wahres Gelände</span></div>
+<figcaption>Schattiert: Bereich ohne Bodenpunkte (etwa ein See). In 1D gerechnet, die Kurven sind echte Berechnungen.</figcaption>
+</figure>
+<table class="stack"><thead><tr><th>Methode</th><th>Tempo</th><th>Ränder</th><th>Einsatz laut Buch</th></tr></thead><tbody>
+<tr><td><code>tin()</code></td><td>sehr schnell</td><td>schwach, Puffer nötig</td><td>grosse Flächen, immer mit Puffer</td></tr>
+<tr><td><code>knnidw()</code></td><td>etwa halb so schnell wie TIN</td><td>robuster</td><td>ohne Puffer, wenn Ränder wichtig sind; Gelände wirkt holprig</td></tr>
+<tr><td><code>kriging()</code></td><td>sehr langsam</td><td>beste</td><td>kleine Plots ohne Puffer</td></tr>
+</tbody></table>
+</div>
+</div>
+</section>
+
+<section class="sec" id="norm" style="--c:#0b7477">
+<header><h2>Höhe normalisieren</h2><a href="https://r-lidar.github.io/lidRbook/normalization.html">Buch: Kapitel 6 ↗</a></header>
+<div class="body">
+<div>
+<div class="r"><svg class="i"><use href="#i-norm"/></svg><div><code>nlas &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#normalize">normalize_height</a>(las, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#dtm_tin">tin</a>())</code><p>Punktbasiert: interpoliert den Boden unter jedem Punkt. Bodenpunkte liegen danach exakt auf 0.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-grid"/></svg><div><code>nlas &lt;- las - dtm   <span style="color:var(--mut)"># = normalize_height(las, dtm)</span></code><p>Rasterbasiert: zieht den Pixelwert ab. Schnell, DTM wiederverwendbar. Bodenpunkte streuen um 0 (im Buch bis etwa ±25 cm), weil jedes Pixel nur einen Wert hat.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-tin"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#normalize">normalize_height</a>(las, tin(), dtm = dtm)</code><p>Hybrid: trianguliert die DTM-Pixel statt der Bodenpunkte.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-norm"/></svg><div><code>las &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#normalize">unnormalize_height</a>(nlas)</code><p>Macht die Normalisierung rückgängig.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-add"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#normalize">height_above_ground</a>(las, tin())</code><p>Lässt Z unverändert und speichert die Höhe über Boden im neuen Attribut <code style="display:inline">hag</code>.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-check"/></svg><div><code>hist(<a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#filters">filter_ground</a>(nlas)$Z, breaks = seq(-0.6, 0.6, 0.01))</code><p>Kontrolle: Wie stark streuen die Bodenpunkte um 0?</p></div></div>
+<div class="r"><svg class="i"><use href="#i-echo"/></svg><div><code>sensor &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#track_sensor">track_sensor</a>(las, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#track_sensor_roussel2020">Roussel2020</a>(pmin = 15))<br>las &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#normalize">normalize_intensity</a>(las, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#range_correction">range_correction</a>(sensor, Rs = 2000))</code><p>Intensität nach Distanz zum Sensor korrigieren; der Rohwert bleibt in RawIntensity.</p></div></div>
+</div>
+<div>
+<figure class="fig">
+<h3 style="margin-top:6px">Vorher: Z = Höhe über Meer</h3>
+<svg id="nb" viewBox="0 0 420 150" role="img" aria-label="Punktwolke auf geneigtem Gelände mit DTM-Linie"></svg>
+<h3>Nachher: Z = Höhe über Boden</h3>
+<svg id="na" viewBox="0 0 420 150" role="img" aria-label="Dieselbe Punktwolke mit flachem Boden bei null, gefärbt nach Höhe"></svg>
+</figure>
+<table class="stack"><thead><tr><th>Methode</th><th>Bodenpunkte danach</th><th>Aufwand</th></tr></thead><tbody>
+<tr><td><code>las - dtm</code></td><td>streuen um 0</td><td>gering, DTM speicherbar</td></tr>
+<tr><td><code>normalize_height(las, tin())</code></td><td>exakt 0</td><td>höher, pro Wolke neu</td></tr>
+<tr><td><code>normalize_height(las, tin(), dtm = dtm)</code></td><td>nahe 0</td><td>am höchsten (mehr Stützpunkte)</td></tr>
+</tbody></table>
+<div class="tip">Auch hier gilt: Randeffekte vermeiden, mit Puffer rechnen.</div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="chm" style="--c:#23772f">
+<header><h2>Oberflächen- und Kronenhöhenmodell (DSM, CHM)</h2><a href="https://r-lidar.github.io/lidRbook/dsm.html">Buch: Kapitel 7 ↗</a></header>
+<div class="body">
+<div>
+<div class="r"><svg class="i"><use href="#i-chm"/></svg><div><code>chm &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#rasterize">rasterize_canopy</a>(nlas, res = 1, algorithm = <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#dsm_point2raster">p2r</a>())</code><p>Point-to-raster: höchster Punkt pro Pixel. Sehr schnell. Bei feiner Auflösung bleiben Pixel ohne Punkt leer (NA).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-clipc"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#dsm_point2raster">p2r</a>(subcircle = 0.15)</code><p>Ersetzt jeden Punkt durch eine Scheibe (Radius in m), simuliert den Laser-Footprint, füllt Lücken.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-tin"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#dsm_point2raster">p2r</a>(0.2, na.fill = tin())</code><p>Restliche leere Pixel interpolieren (Algorithmen wie beim DTM).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-tin"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#rasterize">rasterize_canopy</a>(nlas, 0.5, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#dsm_tin">dsmtin</a>(max_edge = 8))</code><p>Triangulation der Erstechos, keine leeren Pixel. <code style="display:inline">max_edge</code> entfernt lange Dreiecke, etwa über Seen.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-chm"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#rasterize">rasterize_canopy</a>(nlas, 0.5, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#dsm_pitfree">pitfree</a>(thresholds = c(0, 10, 20), max_edge = c(0, 1.5)))</code><p>Pit-free (Khosravipour et al. 2014): Triangulationen pro Höhenschwelle, gestapelt. Grösseres max_edge glättet, wirkt aber weniger echt. Option <code style="display:inline">subcircle</code> vorhanden.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-chm"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#rasterize">rasterize_canopy</a>(nlas, 0.5, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#dsm_spikefree">spikefree</a>(freeze_distance = 1.5))</code><p>Spike-free (Khosravipour et al. 2016), neu seit 4.3.0. freeze_distance etwa 3 × Punktabstand; height_buffer = 0.5 nicht ändern.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-chm"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#dsm_spikefree">lspikefree</a>()</code><p>Lokal adaptive Variante (Fischer et al. 2024): passt freeze_distance an die Punktdichte an. Nur Erstechos, Punktabstand bis 0.7 m.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-grid"/></svg><div><code>chm &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#pitfill_stonge2008">pitfill_stonge2008</a>(chm)</code><p>Gruben und Spitzen im fertigen Raster füllen (St-Onge 2008).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-grid"/></svg><div><code>terra::focal(chm, matrix(1, 3, 3), fun = mean, na.rm = TRUE)</code><p>Glätten mit einem 3 × 3-Fenster (für Lücken füllen: eigene Funktion, siehe Buch).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-grid"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#rasterize">rasterize_density</a>(las, res = 4)</code><p>Raster der Punktdichte.</p></div></div>
+</div>
+<div>
+<figure class="fig">
+<h3 style="margin-top:6px">p2r(): feine Auflösung</h3>
+<svg id="c1" viewBox="0 0 420 130" role="img" aria-label="Kronenprofil mit Stufenlinie und vielen leeren Pixeln"></svg>
+<h3>p2r(subcircle = …): Punkte als Scheiben</h3>
+<svg id="c2" viewBox="0 0 420 130" role="img" aria-label="Gleiches Profil mit Scheiben, deutlich weniger leere Pixel"></svg>
+<figcaption id="ccap">Rote Striche: leere Pixel (NA).</figcaption>
+</figure>
+<div class="tip"><b>DSM oder CHM?</b> Gleiche Funktion, gleiche Algorithmen. Mit absoluter Höhe entsteht ein DSM, mit normalisierter Wolke ein CHM.</div>
+<table class="stack"><thead><tr><th>Algorithmus</th><th>Stärke</th><th>Schwäche</th></tr></thead><tbody>
+<tr><td><code>p2r()</code></td><td>sehr schnell, einfach</td><td>NA bei feiner Auflösung</td></tr>
+<tr><td><code>dsmtin()</code></td><td>ohne Parameter, lückenlos</td><td>Gruben durch tiefe Erstechos</td></tr>
+<tr><td><code>pitfree()</code></td><td>ohne Gruben, keine Nachbearbeitung</td><td>langsamer</td></tr>
+<tr><td><code>spikefree()</code></td><td>ohne Gruben und Spitzen</td><td>Punktabstand muss bekannt sein</td></tr>
+</tbody></table>
+</div>
+</div>
+</section>
+
+<section class="sec" id="trees" style="--c:#1d5a2b">
+<header><h2>Einzelbäume erkennen und segmentieren</h2><a href="https://r-lidar.github.io/lidRbook/itd.html">Buch: Kapitel 8 ↗</a></header>
+<div class="mode" data-filter>
+<b>Ich arbeite mit:</b>
+<div class="seg" role="group" aria-label="Datengrundlage wählen"><button type="button" aria-pressed="false" data-m="pc" data-help="Nur was direkt auf der normalisierten Punktwolke läuft. Kein CHM nötig.">Punktwolke</button><button type="button" aria-pressed="false" data-m="chm" data-help="Alles rund um das Kronenhöhenmodell. Für segment_trees() und crown_metrics() brauchst du zusätzlich die Punktwolke.">CHM</button><button type="button" aria-pressed="true" data-m="both" data-help="Alle Funktionen. Mischen ist üblich: Spitzen aus der Punktwolke, Kronen über das CHM.">Beides</button></div>
+<p class="mhelp"></p>
+</div>
+<div class="ov">
+<h3 style="margin-top:0">Aufbau eines Aufrufs</h3>
+<div class="mach" role="img" aria-label="Die Daten nlas gehen in die Hauptfunktion locate_trees. Darin steckt der Algorithmus lmf mit dem Parameter ws = 5. Heraus kommt ttops.">
+<div class="mc md"><svg viewBox="0 0 64 30" width="64" height="30" aria-hidden="true"><g fill="#1d5fd0"><circle cx="5" cy="24" r="2.2"/><circle cx="12" cy="20" r="2.2"/><circle cx="16" cy="9" r="2.2"/><circle cx="22" cy="15" r="2.2"/><circle cx="28" cy="25" r="2.2"/><circle cx="33" cy="6" r="2.2"/><circle cx="38" cy="16" r="2.2"/><circle cx="45" cy="22" r="2.2"/><circle cx="50" cy="10" r="2.2"/><circle cx="58" cy="19" r="2.2"/><circle cx="20" cy="27" r="2.2"/><circle cx="54" cy="26" r="2.2"/></g></svg><code>nlas</code><span>Daten</span></div>
+<div class="arw" aria-hidden="true"></div>
+<div class="mc mf"><code>locate_trees()</code><span>Hauptfunktion</span>
+<div class="mc ma"><code>lmf()</code><span>Algorithmus</span>
+<div class="mc mp"><code>ws = 5</code><span>Parameter</span></div>
+</div>
+</div>
+<div class="arw" aria-hidden="true"></div>
+<div class="mc mr"><svg viewBox="0 0 64 30" width="64" height="30" aria-hidden="true"><g fill="var(--c)"><path d="M10 8l-7 20h14z"/><path d="M32 3l-9 25h18z"/><path d="M53 11l-7 17h14z"/></g><g stroke="currentColor" stroke-width="2"><path d="M10 1v6M7 4h6M32-1v4M29 1h6M53 5v5M50 7.5h6"/></g></svg><code>ttops</code><span>Ergebnis</span></div>
+</div>
+<div class="anat" role="img" aria-label="Derselbe Aufbau als Code: ttops gleich locate_trees(nlas, lmf(ws = 5))">
+<div class="ap ar"><code>ttops &lt;-</code><span>Ergebnis</span></div>
+<div class="ap af"><code>locate_trees(</code><span>Hauptfunktion</span></div>
+<div class="ap ad"><code>nlas</code><span>Daten</span></div>
+<div class="ap"><code>,</code><span></span></div>
+<div class="ap aa"><code>lmf(</code><span>Algorithmus</span></div>
+<div class="ap apa"><code>ws = 5</code><span>Parameter</span></div>
+<div class="ap aa"><code>)</code><span></span></div>
+<div class="ap af"><code>)</code><span></span></div>
+</div>
+<ul class="same"><li class="sl">Gleiches Muster:</li><li><code>classify_ground(las, <em>ptd()</em>)</code></li><li><code>rasterize_terrain(las, 1, <em>tin()</em>)</code></li><li><code>normalize_height(las, <em>tin()</em>)</code></li><li><code>rasterize_canopy(las, 0.5, <em>p2r()</em>)</code></li><li><code>segment_trees(las, <em>li2012()</em>)</code></li><li><code>decimate_points(las, <em>highest(1)</em>)</code></li></ul>
+<h3>Ablauf je nach Datengrundlage</h3>
+<div class="lanes">
+<div class="lane" data-m="pc"><h4>Weg A: nur Punktwolke</h4><ol class="stp">
+<li><b>1 Spitzen finden (optional)</b><code>ttops &lt;- locate_trees(nlas, lmf(5))</code><span class="o">ttops: sf-Punkte</span><span class="alt">Für Positionen und Höhen; li2012() braucht sie nicht.</span></li>
+<li><b>2 Kronen segmentieren</b><code>nlas &lt;- segment_trees(nlas, li2012())</code><span class="o">nlas mit Attribut treeID</span></li>
+<li><b>3 Kronen beschreiben</b><code>crown_metrics(nlas, .stdtreemetrics, geom = "concave")</code><span class="o">sf-Polygone, ein Baum pro Zeile</span></li>
+</ol></div>
+<div class="lane" data-m="chm"><h4>Weg B: über das CHM</h4><ol class="stp">
+<li><b>1 CHM erstellen</b><code>chm &lt;- rasterize_canopy(nlas, 0.5, p2r(0.3))</code><span class="o">chm: SpatRaster</span><span class="alt">Optional glätten mit terra::focal(), siehe unten.</span></li>
+<li><b>2 Spitzen finden</b><code>ttops &lt;- locate_trees(chm, lmf(5))</code><span class="o">ttops: sf-Punkte</span></li>
+<li><b>3 Kronen segmentieren</b><code>algo &lt;- dalponte2016(chm, ttops)<br>crowns &lt;- algo()</code><span class="o">Raster: eine ID pro Krone</span><span class="alt">Oder mit Punktwolke: segment_trees(nlas, algo)</span></li>
+<li><b>4 Kronen als Polygone</b><code>terra::as.polygons(crowns)</code><span class="o">SpatVector-Polygone</span><span class="alt">Mit Punktwolke: crown_metrics(nlas, …)</span></li>
+</ol></div>
+<div class="lane" data-m="mix"><h4>Mischweg: Spitzen aus der Punktwolke, Kronen über das CHM</h4><ol class="stp">
+<li><b>1 Spitzen</b><code>ttops &lt;- locate_trees(nlas, lmf(5))</code><span class="o">ttops</span></li>
+<li><b>2 CHM</b><code>chm &lt;- rasterize_canopy(nlas, 0.5, p2r(0.3))</code><span class="o">chm</span></li>
+<li><b>3 Kronen in die Punktwolke</b><code>nlas &lt;- segment_trees(nlas, dalponte2016(chm, ttops))</code><span class="o">nlas mit treeID</span></li>
+<li><b>4 Beschreiben</b><code>crown_metrics(nlas, .stdtreemetrics)</code><span class="o">sf, ein Baum pro Zeile</span></li>
+</ol></div>
+</div>
+</div>
+<div class="body">
+<div>
+<h3 class="grp">1 Baumspitzen finden<small>Hauptfunktion locate_trees(), Algorithmus lmf() oder manual()</small></h3>
+<div class="r" data-m="pc"><svg class="i"><use href="#i-top"/></svg><div><code>ttops &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#locate_trees">locate_trees</a>(nlas, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#itd_lmf">lmf</a>(ws = 5))</code><p><span class="tag">Punktwolke</span>Lokale Maxima direkt in der Wolke: Ein Punkt ist Spitze, wenn er im Fenster (Durchmesser ws in m) am höchsten ist. Ergebnis: sf-Punkte mit treeID und Z.</p></div></div>
+<div class="r" data-m="chm"><svg class="i"><use href="#i-chm"/></svg><div><code>ttops &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#locate_trees">locate_trees</a>(chm, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#itd_lmf">lmf</a>(ws = 5))</code><p><span class="tag">CHM</span>Dasselbe auf dem Raster. Schneller, aber das Ergebnis hängt von Auflösung, Algorithmus und Glättung des CHM ab.</p></div></div>
+<div class="r" data-m="chm"><svg class="i"><use href="#i-grid"/></svg><div><code>chm &lt;- terra::focal(chm, matrix(1, 3, 3), fun = median, na.rm = TRUE)</code><p><span class="tag">CHM</span>Das Buch glättet das CHM vor der Spitzensuche mit einem 3 × 3-Median; das senkt Falschtreffer. CHM erstellen: <a class="lk" href="#chm">Kapitel CHM</a>.</p></div></div>
+<div class="r" data-m="both"><svg class="i"><use href="#i-top"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#itd_lmf">lmf</a>(ws, hmin = 2, shape = "circular")</code><p><span class="tag">beide</span>Algorithmus, nur als Argument von locate_trees(). Punkte unter hmin (m) zählen nicht; Fenster rund oder "square".</p></div></div>
+<div class="r" data-m="both"><svg class="i"><use href="#i-fun"/></svg><div><code>f &lt;- function(x) x * 0.1 + 3<br>locate_trees(nlas, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#itd_lmf">lmf</a>(f))</code><p><span class="tag">beide</span>Variables Fenster: Fenstergrösse als Funktion der Höhe. Grenzen einbauen, sonst entstehen negative oder riesige Fenster (Grafik rechts).</p></div></div>
+<div class="r" data-m="pc"><svg class="i"><use href="#i-cube"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#locate_trees">locate_trees</a>(nlas, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#itd_manual">manual</a>(detected = ttops))</code><p><span class="tag">Punktwolke</span>Algorithmus für Handarbeit: Spitzen in der 3D-Ansicht setzen oder vorhandene korrigieren.</p></div></div>
+<h3 class="grp">2 Kronen segmentieren<small>Hauptfunktion segment_trees(), Algorithmus li2012(), dalponte2016(), silva2016() oder watershed()</small></h3>
+<div class="r" data-m="pc"><svg class="i"><use href="#i-seg"/></svg><div><code>nlas &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#segment">segment_trees</a>(nlas, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#its_li2012">li2012</a>())</code><p><span class="tag">Punktwolke</span>Rein punktbasiert, braucht weder Spitzen noch CHM. Parameter: li2012(dt1 = 1.5, dt2 = 2, R = 2, Zu = 15, hmin = 2). Im Buchbeispiel mit Standardwerten schwächer als dalponte2016().</p></div></div>
+<div class="r" data-m="chm"><svg class="i"><use href="#i-seg"/></svg><div><code>nlas &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#segment">segment_trees</a>(nlas, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#its_dalponte2016">dalponte2016</a>(chm, ttops))</code><p><span class="tag">CHM</span>Kronen wachsen im CHM von den Spitzen aus; die Punktwolke bekommt das Attribut treeID. Braucht Punktwolke, CHM und Spitzen.</p></div></div>
+<div class="r" data-m="chm"><svg class="i"><use href="#i-seg"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#its_silva2016">silva2016</a>(chm, ttops) · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#its_watershed">watershed</a>(chm, th_tree = 2)</code><p><span class="tag">CHM</span>Weitere CHM-Algorithmen, gleich einzusetzen. watershed() braucht keine Spitzen, aber das Paket EBImage.</p></div></div>
+<div class="r" data-m="chm"><svg class="i"><use href="#i-grid"/></svg><div><code>algo &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#its_dalponte2016">dalponte2016</a>(chm, ttops)<br>crowns &lt;- algo()</code><p><span class="tag">CHM</span>Ohne Punktwolke: den Algorithmus selbst aufrufen. Ergebnis: Raster mit einer ID pro Krone. Laut Buch gleiche Segmentierung wie in der Punktwolke, nur anderes Format.</p></div></div>
+<div class="r" data-m="both"><svg class="i"><use href="#i-add"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#segment">segment_trees</a>(nlas, li2012(), attribute = "IDli")</code><p><span class="tag">beide</span>Eigener Attributname, um mehrere Segmentierungen in derselben Wolke zu vergleichen.</p></div></div>
+<h3 class="grp">3 Kronen beschreiben und nutzen</h3>
+<div class="r" data-m="both"><svg class="i"><use href="#i-hex"/></svg><div><code>crowns &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate">crown_metrics</a>(nlas, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#stdmetrics">.stdtreemetrics</a>, geom = "convex")</code><p><span class="tag">beide</span>Braucht eine segmentierte Punktwolke (treeID). Eine Zeile pro Baum; geom: "point", "convex", "concave" oder "bbox".</p></div></div>
+<div class="r" data-m="both"><svg class="i"><use href="#i-hex"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate">crown_metrics</a>(nlas, func = NULL, attribute = "IDli", geom = "concave")</code><p><span class="tag">beide</span>Nur Kronenumrisse, für eine andere ID-Spalte.</p></div></div>
+<div class="r" data-m="chm"><svg class="i"><use href="#i-clipr"/></svg><div><code><a href="https://rspatial.github.io/terra/reference/as.polygons.html">terra::as.polygons</a>(crowns)</code><p><span class="tag">CHM</span>Kronen-Raster zu Polygonen; Zellen mit gleicher ID werden zusammengefasst. Funktion aus terra, nicht aus lidR.</p></div></div>
+<div class="r" data-m="both"><svg class="i"><use href="#i-pal"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot">plot</a>(nlas, color = "treeID", pal = pastel.colors(200))</code><p><span class="tag">beide</span>Segmentierte Bäume in 3D. Kronen-Raster: <code style="display:inline">plot(crowns, col = pastel.colors(200))</code>.</p></div></div>
+<div class="r" data-m="both"><svg class="i"><use href="#i-rows"/></svg><div><code>tree110 &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#filters">filter_poi</a>(nlas, treeID == 110)</code><p><span class="tag">beide</span>Einen einzelnen Baum herausziehen.</p></div></div>
+<h3 class="grp">4 Grosse Gebiete</h3>
+<div class="r" data-m="both"><svg class="i"><use href="#i-tiles"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#locate_trees">locate_trees</a>(ctg, lmf(4), uniqueness = "bitmerge")</code><p><span class="tag">beide</span>Eindeutige IDs über Kacheln hinweg: "incremental" (Standard, nicht eindeutig), "gpstime" oder "bitmerge" (aus XY der Spitze). segment_trees(ctg, …) liefert Punktwolken und braucht deshalb opt_output_files().</p></div></div>
+</div>
+<div>
+<h3 style="margin-top:6px">Welche Kombination passt?</h3>
+<table class="stack"><thead><tr><th>Aufruf</th><th>Braucht</th><th>Ergebnis</th></tr></thead><tbody>
+<tr data-m="pc"><td><code>locate_trees(nlas, lmf())</code> oder <code>manual()</code></td><td>Punktwolke</td><td>sf-Punkte</td></tr>
+<tr data-m="chm"><td><code>locate_trees(chm, lmf())</code></td><td>CHM</td><td>sf-Punkte</td></tr>
+<tr data-m="pc"><td><code>segment_trees(nlas, li2012())</code></td><td>Punktwolke</td><td>Punktwolke mit treeID</td></tr>
+<tr data-m="chm"><td><code>segment_trees(nlas, dalponte2016(chm, ttops))</code>, ebenso <code>silva2016()</code></td><td>Punktwolke, CHM, Spitzen</td><td>Punktwolke mit treeID</td></tr>
+<tr data-m="chm"><td><code>segment_trees(nlas, watershed(chm))</code></td><td>Punktwolke, CHM</td><td>Punktwolke mit treeID</td></tr>
+<tr data-m="chm"><td><code>dalponte2016(chm, ttops)()</code>, ebenso silva2016, watershed</td><td>CHM (und Spitzen)</td><td>Raster mit Kronen-IDs</td></tr>
+<tr data-m="both"><td><code>crown_metrics(nlas, .stdtreemetrics)</code></td><td>Punktwolke mit treeID</td><td>sf-Punkte oder Polygone</td></tr>
+</tbody></table>
+<figure class="fig">
+<h3>Fenstergrösse ws entscheidet</h3>
+<svg id="t1" viewBox="0 0 420 120" role="img" aria-label="Kleines Fenster: viele Spitzen, auch mehrere pro Krone"></svg>
+<p id="t1c" style="margin:2px 0 8px;font-size:15px"></p>
+<svg id="t2" viewBox="0 0 420 120" role="img" aria-label="Grosses Fenster: kleine Bäume neben grossen werden übersehen"></svg>
+<p id="t2c" style="margin:2px 0 0;font-size:15px"></p>
+<figcaption>Dreiecke: gefundene Spitzen. Kleines ws findet zu viel, grosses ws übersieht kleine Bäume. Gilt für Punktwolke und CHM.</figcaption>
+</figure>
+<figure class="fig">
+<h3>Variables Fenster: robuste Funktion aus dem Buch</h3>
+<svg id="ws" viewBox="0 0 420 220" role="img" aria-label="Fenstergrösse über Höhe: lineare Funktion wird unter null negativ, robuste Funktion bleibt zwischen 3 und 5 Meter"></svg>
+<div class="lg"><span><i class="sw" style="background:#1d5a2b"></i>robust: 3 m unter 2 m Höhe, 5 m über 20 m</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 10px)"></i>linear: x · 0.1 + 3</span></div>
+<pre class="cp">f &lt;- function(x) {
+  y &lt;- 2.6 * (-(exp(-0.08 * (x - 2)) - 1)) + 3
+  y[x &lt; 2]  &lt;- 3
+  y[x &gt; 20] &lt;- 5
+  y
+}</pre>
+</figure>
+</div>
+</div>
+</section>
+
+<section class="sec" id="metrics" style="--c:#c2410c">
+<header><h2>Metriken auf jeder Ebene</h2><a href="https://r-lidar.github.io/lidRbook/metrics.html">Buch: Kapitel 9 bis 14 ↗</a></header>
+<div class="lv">
+<a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate"><svg viewBox="0 0 80 60"><use href="#m-dots"/><rect x="2" y="2" width="76" height="56" rx="8" fill="none" style="stroke:var(--c)" stroke-width="2.5"/></svg><code>cloud_metrics()</code><span>ganze Wolke → Liste</span></a>
+<a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate"><svg viewBox="0 0 80 60"><rect x="27" y="20" width="26" height="20" style="fill:var(--c)" opacity=".45"/><rect x="1" y="40" width="26" height="19" style="fill:var(--c)" opacity=".25"/><use href="#m-dots"/><path d="M1 1h78v58H1zM27 1v58M53 1v58M1 20h78M1 40h78" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><code>pixel_metrics()</code><span>Pixel (ABA) → SpatRaster</span></a>
+<a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate"><svg viewBox="0 0 80 60"><use href="#m-dots"/><path d="M10 30c0-14 10-22 20-20s14 12 10 22-24 12-30-2z" style="fill:var(--c)" opacity=".35"/><path d="M46 22c6-10 22-8 26 4s-6 24-18 22-12-16-8-26z" style="fill:var(--c)" opacity=".6"/></svg><code>crown_metrics()</code><span>Baumkrone → sf</span></a>
+<a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate"><svg viewBox="0 0 80 60"><use href="#m-dots"/><circle cx="26" cy="28" r="16" style="fill:var(--c)" opacity=".35"/><circle cx="62" cy="38" r="12" style="fill:var(--c)" opacity=".35"/><path d="M26 24v8M22 28h8M62 34v8M58 38h8" stroke="currentColor" stroke-width="1.6"/></svg><code>plot_metrics()</code><span>Feldplots → sf mit Inventar</span></a>
+<a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate"><svg viewBox="0 0 80 60"><use href="#m-dots"/><path d="M8 12l30-6 22 14 14 26-34 8-28-14z" style="fill:var(--c)" opacity=".35"/><path d="M8 12l30-6 22 14 14 26-34 8-28-14z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><code>polygon_metrics()</code><span>Polygone → sf</span></a>
+<a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate"><svg viewBox="0 0 80 60"><use href="#m-dots"/><g fill="none" stroke="currentColor" stroke-width="1.3"><path d="M20 4l12 7v14l-12 7-12-7V11z"/><path d="M44 4l12 7v14l-12 7-12-7V11z"/><path d="M68 4l12 7v14l-12 7-12-7V11z"/><path d="M32 25l12 7v14l-12 7-12-7V32z"/><path d="M56 25l12 7v14l-12 7-12-7V32z"/></g><path d="M32 25l12 7v14l-12 7-12-7V32z" style="fill:var(--c)" opacity=".45"/></svg><code>hexagon_metrics()</code><span>Sechsecke → sf</span></a>
+<a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate"><svg viewBox="0 0 80 60"><g stroke="currentColor" stroke-width="1.3"><path d="M24 22l14-8 14 8-14 8z" style="fill:var(--c)" opacity=".55"/><path d="M24 22v16l14 8V30z" style="fill:var(--c)" opacity=".3"/><path d="M52 22v16l-14 8V30z" style="fill:var(--c)" opacity=".15"/><path d="M38 14l14-8 14 8-14 8z" fill="none"/><path d="M52 22l14-8v16l-14 8" fill="none"/></g></svg><code>voxel_metrics()</code><span>Voxel → data.table</span></a>
+<a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#point_metrics"><svg viewBox="0 0 80 60"><use href="#m-dots"/><circle cx="40" cy="30" r="17" fill="none" style="stroke:var(--c)" stroke-width="2" stroke-dasharray="4 3"/><path d="M40 30L26 29M40 30L34 38M40 30L48 46M40 30L54 28M40 30L40 22" stroke="currentColor" stroke-width="1.2"/><circle cx="40" cy="30" r="4" style="fill:var(--c)"/></svg><code>point_metrics()</code><span>Nachbarschaft je Punkt → data.table</span></a>
+</div>
+<div class="body">
+<div>
+<div class="r"><svg class="i"><use href="#i-sum"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate">cloud_metrics</a>(las, func = ~mean(Z))</code><p>Eine Formel auf alle Punkte. Mehrere Werte: Funktion, die eine benannte Liste liefert.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-grid"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate">pixel_metrics</a>(nlas, ~list(zmean = mean(Z), zsd = sd(Z)), res = 10)</code><p>Pro Pixel; mehrere Werte ergeben ein mehrlagiges Raster. <code style="display:inline">start</code> verschiebt das Raster.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-grid"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate">pixel_metrics</a>(nlas, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#stdmetrics">.stdmetrics</a>, 10)</code><p>Vordefinierte Standardmetriken. Teilmengen: .stdmetrics_z, .stdmetrics_i, .stdmetrics_rn, .stdmetrics_pulse, .stdmetrics_ctrl.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-rows"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate">pixel_metrics</a>(las, ~mean(Intensity), 4, filter = ~ReturnNumber == 1L)</code><p>Nur ausgewählte Punkte zählen lassen, hier Erstechos.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-grid"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate">pixel_metrics</a>(las, ~length(Z) / 16, res = 4)</code><p>Punktdichte (16 m² Pixelfläche). Mit <code style="display:inline">filter = ~ReturnNumber == 1L</code> wird es die Pulsdichte. Kurz: rasterize_density().</p></div></div>
+<div class="r"><svg class="i"><use href="#i-seg"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate">crown_metrics</a>(las, ~list(z_max = max(Z), i_mean = mean(Intensity)), geom = "concave")</code><p>Pro Baum (Attribut treeID); Ausgabe sf-Punkte (höchster Punkt) oder Polygone.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-plot"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate">plot_metrics</a>(las, .stdmetrics_z, inventory, radius = 11.28)</code><p>Schneidet jeden Plot aus und hängt die Metriken an die Inventardaten an.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-hex"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate">hexagon_metrics</a>(las, ~mean(Z), area = 400) · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate">polygon_metrics</a>(las, ~mean(Z), polys)</code><p>Sechseckraster bzw. eigene Polygone (etwa Bestände).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-cube"/></svg><div><code>vm &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate">voxel_metrics</a>(las, ~list(N = length(Z)), res = 4)<br>plot(vm, color = "N", voxel = TRUE)</code><p>Pro Voxel; besonders sinnvoll bei dichten Daten (TLS, Photogrammetrie).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-knn"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#point_metrics">point_metrics</a>(las, ~list(imean = mean(Intensity)), k = 7, r = 3)</code><p>Pro Punkt über k Nachbarn, Kugel mit Radius r oder beides. <code style="display:inline">xyz = TRUE</code> liefert Koordinaten statt pointID.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-knn"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#point_metrics">point_eigenvalues</a>(las, k = 20, metrics = TRUE)</code><p>Eigenwerte der Nachbarschaft, schnell in C++ (Basis für Form-Merkmale).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-grid"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate">template_metrics</a>(las, func, template)</code><p>Beliebige Vorlage (Raster oder sf) als Einheit.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-sum"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#nstdmetrics">rumple_index</a>() · entropy(z) · LAD(z) · gap_fraction_profile(z) · VCI(z, zmax)</code><p>Nicht standardisierte Metriken, in eigenen Funktionen verwendbar.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-fun"/></svg><div><code>pixel_metrics(las, ~as.list(lmom::samlmu(Z)), 10)</code><p>Funktionen aus anderen Paketen direkt nutzen, hier L-Momente.</p></div></div>
+</div>
+<div>
+<h3 style="margin-top:6px">Eigene Metriken</h3>
+<pre class="cp">f &lt;- function(z, i) {
+  list(zmean = mean(z),        # benannte Liste:
+       zcv   = sd(z) / mean(z) * 100,  # ein Wert pro Element
+       imean = mean(i))
+}
+cloud_metrics(nlas, ~f(Z, Intensity))
+pixel_metrics(nlas, ~f(Z, Intensity), res = 20)
+crown_metrics(las,  ~f(Z, Intensity))
+voxel_metrics(nlas, ~f(Z, Intensity), res = 2)</pre>
+<div class="tip"><b>Ergibt die Metrik auf dieser Ebene Sinn?</b> mean(Z) passt pro Pixel oder Baum. Pro Voxel ist es nur ungefähr die Höhe des Voxels.</div>
+<h3>Namen der Standardmetriken</h3>
+<table class="stack"><thead><tr><th>Teil</th><th>Bedeutung</th><th>Beispiel</th></tr></thead><tbody>
+<tr><td><code>z</code></td><td>Höhe</td><td><code>zmax</code>, <code>zmean</code></td></tr>
+<tr><td><code>i</code></td><td>Intensität</td><td><code>imean</code></td></tr>
+<tr><td><code>rn</code></td><td>Echonummer</td><td></td></tr>
+<tr><td><code>q</code></td><td>Quantil</td><td><code>zq85</code></td></tr>
+<tr><td><code>p</code></td><td>Prozentanteil</td><td><code>pzabove2</code></td></tr>
+<tr><td><code>n</code></td><td>Anzahl</td><td></td></tr>
+<tr><td><code>a</code></td><td>Scanwinkel</td><td></td></tr>
+</tbody></table>
+<p style="font-size:15px;color:var(--mut)">Vollständige Liste: <a class="lk" href="https://github.com/r-lidar/lidR/wiki/stdmetrics">lidR-Wiki stdmetrics</a>.</p>
+</div>
+</div>
+</section>
+
+<section class="sec" id="aba" style="--c:#a61e4d">
+<header><h2>Flächenbasierter Ansatz (ABA)</h2><a href="https://r-lidar.github.io/lidRbook/modelling.html">Buch: Kapitel 17 ↗</a></header>
+<div class="body">
+<div>
+<ol class="flow">
+<li><b>1 Feldplots</b>sf-Punkte mit gemessenen Grössen (z. B. HL, BA, GTV)</li>
+<li><b>2 Metriken je Plot</b><code>plot_metrics()</code></li>
+<li><b>3 Modell</b><code>lm(HL ~ zq85)</code></li>
+<li><b>4 Metriken flächig</b><code>pixel_metrics()</code></li>
+<li><b>5 Karte</b><code>predict()</code></li>
+</ol>
+<pre class="cp">ctg   &lt;- readLAScatalog("normalisiert/")     # klassiert + normalisiert
+plots &lt;- sf::st_read("plots.shp")
+opt_filter(ctg) &lt;- "-drop_z_below 0"         # Rauschen unter 0 ignorieren
+
+D &lt;- plot_metrics(ctg, .stdmetrics_z, plots, radius = 14.1)
+m &lt;- lm(HL ~ zq85, data = D)
+summary(m)
+
+M &lt;- pixel_metrics(ctg, .stdmetrics_z, res = 25)
+HL_pred &lt;- terra::predict(M, m)
+plot(HL_pred)</pre>
+</div>
+<div>
+<div class="r"><svg class="i"><use href="#i-plot"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate">plot_metrics</a>(ctg, .stdmetrics_z, plots, radius = 14.1)</code><p>Schneidet die Plots aus dem Katalog, berechnet die Metriken und verbindet sie mit den Plotdaten.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-model"/></svg><div><code>lm(HL ~ zq85, data = D)</code><p>Im Buch erklärt das 85. Höhenperzentil die Lorey-Mittelhöhe sehr gut.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-grid"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#aggregate">pixel_metrics</a>(ctg, .stdmetrics_z, res = 25)</code><p>Pixelgrösse an die Plotfläche angleichen.</p></div></div>
+<div class="tip"><b>Pixel = Plotfläche:</b> Radius 14.1 m ergibt π · 14.1² ≈ 625 m², also Pixel von 25 × 25 m. Gleiche Metriken, gleiche Filter, gleiche Fläche in Training und Vorhersage.</div>
+<p style="font-size:15px;color:var(--mut)">Hintergrund zum Vorgehen: White et al. 2013 und 2017 (im Buch verlinkt).</p>
+</div>
+</div>
+</section>
+
+<section class="sec" id="ctg" style="--c:#1c3d6e">
+<header><h2>LAScatalog: viele Kacheln verarbeiten</h2><a href="https://r-lidar.github.io/lidRbook/engine.html">Buch: Kapitel 15 ↗</a></header>
+<div class="body">
+<div>
+<div class="r"><svg class="i"><use href="#i-tiles"/></svg><div><code>ctg &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#readLAScatalog">readLAScatalog</a>("ordner/")</code><p>Liest nur die Header aller Dateien; Kacheln werden zu sf-Polygonen. Nimmt auch VPC-Dateien und URLs. Typ festlegen: readALScatalog(), readTLScatalog().</p></div></div>
+<div class="r"><svg class="i"><use href="#i-check"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#las_check">las_check</a>(ctg) · las_check(ctg, deep = TRUE)</code><p>Konsistenz der Header; <code style="display:inline">deep = TRUE</code> lädt jede Datei ganz (Speicher!).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-tiles"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#engine_options">opt_chunk_size</a>(ctg) &lt;- 0 · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#engine_options">opt_chunk_buffer</a>(ctg) &lt;- 30</code><p>Chunkgrösse in m (0 = eine Datei pro Chunk) und Puffer um jeden Chunk. Der Puffer dient nur als Kontext und wird danach entfernt.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-grid"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#engine_options">opt_chunk_alignment</a>(ctg) &lt;- c(0, 0)</code><p>Ausrichtung des Chunk-Rasters.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-save"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#engine_options">opt_output_files</a>(ctg) &lt;- paste0(tempdir(), "/{*}_norm")</code><p>Ergebnisse auf die Festplatte statt in den Speicher. Pflicht bei Punktwolken als Ergebnis. <code style="display:inline">""</code> = zurück in R.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-cols"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#engine_options">opt_select</a>(ctg) &lt;- "xyz" · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#engine_options">opt_filter</a>(ctg) &lt;- "-keep_first"</code><p>select und filter von readLAS() für jeden Chunk. Manche Funktionen (z. B. rasterize_terrain()) setzen eigene Werte.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-plot"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#engine_options">opt_independent_files</a>(ctg) &lt;- TRUE</code><p>Für unabhängige Dateien wie Plots: pro Datei, ohne Puffer, ohne Wand-zu-Wand-Prüfung.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-info"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#engine_options">opt_merge</a>(ctg) &lt;- FALSE · opt_progress() · opt_stop_early() · opt_laz_compression() · opt_restart(ctg) &lt;- 12</code><p>Liste statt zusammengeführtem Objekt; Fortschritt; bei Fehler weiterrechnen; LAZ schreiben; nach Absturz bei Chunk 12 neu starten.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-par"/></svg><div><code>library(future); plan(multisession)</code><p>Mehrere Chunks gleichzeitig. Jeder Worker braucht eigenen Arbeitsspeicher. Interne Threads: <a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#set_lidr_threads">set_lidr_threads()</a>.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-clipc"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#clip">clip_circle</a>(ctg, x, y, radius = 40)</code><p>Ausschnitte über Dateigrenzen hinweg; mit .lax-Index sehr schnell.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-tiles"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#catalog_retile">catalog_retile</a>(ctg)</code><p>Neu kacheln (Grösse über opt_chunk_size). Ausnahme: Hier bleibt der Puffer in den Dateien. lidR erwartet aber ungepufferte Kacheln.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-clipr"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#catalog_subset">catalog_intersect</a>(ctg, polys) · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#catalog_subset">catalog_select</a>(ctg)</code><p>Kacheln nach Geometrie bzw. interaktiv auf der Karte auswählen.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-info"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#tools">summary</a>(ctg)</code><p>Zeigt alle aktiven Verarbeitungsoptionen.</p></div></div>
+</div>
+<div>
+<figure class="fig">
+<h3 style="margin-top:6px">Chunks und Puffer ausprobieren</h3>
+<p style="margin:0;font-size:15px">opt_chunk_size (m):</p>
+<div class="seg" id="csz"><button aria-pressed="true" data-v="0">0 (pro Datei)</button><button aria-pressed="false" data-v="250">250</button><button aria-pressed="false" data-v="400">400</button><button aria-pressed="false" data-v="800">800</button></div>
+<label class="rng">opt_chunk_buffer: <input id="cbf" type="range" min="0" max="60" step="5" value="30"><output id="cbo">30 m</output></label>
+<svg id="cat" viewBox="0 0 400 400" role="img" aria-label="Neun Kacheln zu je 500 Meter mit Chunks in Rot und Puffer in Grün gestrichelt"></svg>
+<div class="lg"><span><i class="sw" style="background:#868e96"></i>Datei (500 × 500 m)</span><span><i class="sw" style="background:#e03131"></i>Chunk</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,#2f9e44 0 4px,transparent 4px 7px)"></i>Puffer</span></div>
+<pre id="catout" class="cp"></pre>
+</figure>
+<h3>Was zurückkommt</h3>
+<table class="stack"><thead><tr><th>Ergebnis pro Chunk</th><th>Mit opt_output_files</th><th>Ohne</th></tr></thead><tbody>
+<tr><td>Punktwolke</td><td>neuer LAScatalog</td><td>nicht erlaubt (Speicher)</td></tr>
+<tr><td>Raster</td><td>virtuelles Raster (VRT)</td><td>ein zusammengefügtes Raster</td></tr>
+<tr><td>Vektoren (sf)</td><td>Dateipfade (.gpkg)</td><td>ein zusammengefügtes sf</td></tr>
+</tbody></table>
+<h3>Platzhalter für Dateinamen</h3>
+<div class="tok"><code>{XLEFT}</code><code>{XRIGHT}</code><code>{YBOTTOM}</code><code>{YTOP}</code><code>{XCENTER}</code><code>{YCENTER}</code><code>{ID}</code><code>{ORIGINALFILENAME}</code><code>{*}</code></div>
+<p style="font-size:15px;color:var(--mut);margin-top:0"><code>{*}</code> steht für {ORIGINALFILENAME} und gilt nur bei <code>opt_chunk_size = 0</code>.</p>
+</div>
+</div>
+</section>
+
+<section class="sec" id="dev" style="--c:#3b4cc0">
+<header><h2>Eigene Werkzeuge für Kataloge</h2><a href="https://r-lidar.github.io/lidRbook/engine2.html">Buch: Kapitel 16 und 20 ↗</a></header>
+<div class="body">
+<div>
+<ol class="flow">
+<li><b>Chunk + Puffer</b>vom Katalog</li>
+<li><b>readLAS(chunk)</b>Optionen gelten automatisch</li>
+<li><b>Berechnung</b>deine Funktion</li>
+<li><b>Puffer weg</b><code>buffer == 0</code></li>
+<li><b>automerge</b>ein Objekt</li>
+</ol>
+<div class="r"><svg class="i"><use href="#i-fun"/></svg><div><code>out &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#catalog_apply">catalog_map</a>(ctg, norm_color, rgbmap = rgb)</code><p>Einfacher Weg: wendet eine Funktion für LAS-Objekte auf jeden Chunk an. Lesen, Leertest und Puffer-Entfernen erledigt lidR.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-fun"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#catalog_apply">catalog_apply</a>(ctg, f_chunk, ..., .options = list(automerge = TRUE))</code><p>Volle Kontrolle; die Funktion bekommt den Chunk und muss selbst lesen und zuschneiden.</p></div></div>
+<pre class="cp">f_chunk &lt;- function(chunk, rgbmap) {
+  las &lt;- readLAS(chunk)                 # Chunk + Puffer
+  if (is.empty(las)) return(NULL)       # leere Chunks abfangen
+  las &lt;- normalize_height(las, tin())
+  las &lt;- merge_spatial(las, rgbmap)
+  filter_poi(las, buffer == 0)          # Puffer entfernen
+}
+opt_output_files(ctg) &lt;- paste0(tempdir(), "/{*}_norm_rgb")
+out &lt;- catalog_apply(ctg, f_chunk, rgbmap = rgbmap,
+                     .options = list(automerge = TRUE))</pre>
+<p style="font-size:15px;color:var(--mut)">Raster oder Vektoren statt Punkten zuschneiden mit <code>st_bbox(chunk)</code> oder <code>ext(chunk)</code>.</p>
+</div>
+<div>
+<h3 style="margin-top:6px">Optionen in .options</h3>
+<table class="stack"><thead><tr><th>Option</th><th>Wirkung</th></tr></thead><tbody>
+<tr><td><code>automerge = TRUE</code></td><td>Ergebnisse zu LAScatalog, Raster oder sf zusammenführen statt Liste</td></tr>
+<tr><td><code>need_buffer = TRUE</code></td><td>Fehler, wenn Puffer 0 ist</td></tr>
+<tr><td><code>need_output_file = TRUE</code></td><td>Fehler ohne Ausgabepfad</td></tr>
+<tr><td><code>raster_alignment = 20</code></td><td>Chunks am Raster ausrichten, damit Pixel nahtlos passen</td></tr>
+<tr><td><code>autoread = TRUE</code></td><td>Chunk wird schon gelesen übergeben</td></tr>
+<tr><td><code>autocrop = TRUE</code></td><td>Puffer wird automatisch abgeschnitten</td></tr>
+</tbody></table>
+<h3>Eine Funktion für LAS und LAScatalog</h3>
+<pre class="cp">norm_color &lt;- function(las, rgbmap) {
+  if (is(las, "LAScatalog")) {
+    opt_select(las) &lt;- "*"
+    o &lt;- list(automerge = TRUE, need_output_file = TRUE,
+              need_buffer = TRUE)
+    return(catalog_map(las, norm_color, rgbmap = rgbmap, .options = o))
+  }
+  if (is(las, "LAS")) {
+    las &lt;- normalize_height(las, tin())
+    return(merge_spatial(las, rgbmap))
+  }
+  stop("Eingabe nicht unterstützt")
+}</pre>
+<h3>Eigener Algorithmus als Plugin</h3>
+<pre class="cp">mba &lt;- function(n = 1, m = 1, h = 8, extend = TRUE) {
+  f &lt;- function(gnd, where) {          # Bodenpunkte, Zielorte XY
+    MBA::mba.points(gnd@data, where, n, m, h, extend)$xyz.est[, 3]
+  }
+  plugin_dtm(f)                         # als DTM-Algorithmus markieren
+}
+dtm &lt;- rasterize_terrain(las, algorithm = mba(h = 6))</pre>
+<p style="font-size:15px;color:var(--mut)">Auch: <a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plugins">plugin_gnd, plugin_dsm, plugin_itd, plugin_its, plugin_decimate, plugin_shape</a> und weitere. Laut Buch noch nicht endgültig stabil.</p>
+</div>
+</div>
+</section>
+
+<section class="sec" id="more" style="--c:#4a4f55">
+<header><h2>Mehr Werkzeuge und Tempo</h2><a href="https://r-lidar.github.io/lidRbook/outbox.html">Buch: Kapitel 18 und 19 ↗</a></header>
+<div class="body">
+<div>
+<div class="r"><svg class="i"><use href="#i-plane"/></svg><div><code>las &lt;- <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#segment">segment_shapes</a>(las, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#shape_detection">shp_plane</a>(k = 25), "planar")</code><p>Ebene Flächen (Dächer) über Eigenwerte (Limberger und Oliveira 2015). Varianten: shp_hplane() horizontal, shp_line(), shp_hline(), shp_vline() für Leitungen und Stämme.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-plane"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#segment">segment_shapes</a>(las, shp_line(th1 = 8, k = 15), "linear")</code><p>Lineare Strukturen wie Drähte.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-seg"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#segment">segment_snags</a>(las, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#snag_wing2015">wing2015</a>())</code><p>Totholz-Stämme (Snags) nach Wing et al. 2015.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-echo"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#track_sensor">track_sensor</a>(las, <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#track_sensor_roussel2020">Roussel2020</a>(pmin = 15))</code><p>Flugbahn des Sensors aus Mehrfachechos rekonstruieren (sf). Alternative: <a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#track_sensor_gatziolis2019">Gatziolis2019()</a>.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-knn"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#knn">knn</a>(las, k = 10) · knnx(las, query, k = 10) · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#knn_distance">knn_distance</a>(las, k = 10)</code><p>Schnelle Nachbarsuche; knn_distance() speichert die mittlere Nachbardistanz als Attribut.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-cube"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#connected_components">connected_components</a>(las, res = 0.5, min_pts = 10)</code><p>Cluster verbundener Punkte (Attribut clusterID), etwa für TLS.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-clipc"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#fit_circle">fit_circle</a>(points)</code><p>Kreis per RANSAC einpassen, zum Beispiel Stammquerschnitt in TLS-Daten.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-clipr"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#st_hull">st_concave_hull</a>(las) · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#catalog_boundaries">catalog_boundaries</a>(ctg)</code><p>Umriss einer Wolke bzw. genaue Datenabdeckung eines Katalogs.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-file"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#interpret_waveform">interpret_waveform</a>(las)</code><p>Full-Waveform-Daten in eine Punktwolke umwandeln (Unterstützung laut Hilfe noch in Arbeit).</p></div></div>
+<h3>Distanz erstes zu letztem Echo</h3>
+<pre class="cp">las &lt;- retrieve_pulses(las)
+las &lt;- filter_firstlast(las)
+las &lt;- filter_poi(las, NumberOfReturns &gt; 1)
+las@data[, d := Z[1] - Z[2], by = pulseID]
+las &lt;- filter_poi(filter_first(las), !is.na(d))
+pixel_metrics(las, ~mean(d), 15)</pre>
+<h3>Rumple-Index der Kronenoberfläche</h3>
+<pre class="cp">top &lt;- decimate_points(nlas, highest(1))   # höchster Punkt pro m²
+pixel_metrics(top, ~rumple_index(X, Y, Z), 20)</pre>
+</div>
+<div>
+<h3 style="margin-top:6px">Räumlicher Index (Objekte im Speicher)</h3>
+<div class="r"><svg class="i"><use href="#i-index"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#readLAS">readALS</a>(f) · <a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#readLAS">readTLS</a>(f)</code><p>Der richtige Typ wählt den passenden Index. Laut Buch 2- bis 10-mal schneller bei vielen Nachbarschaftsabfragen.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-index"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#lidR-spatial-index">index</a>(las) &lt;- "octree"</code><p>Index von Hand wählen: "auto", "gridpartition", "voxelpartition", "quadtree", "octree". Typ ändern mit <code style="display:inline">sensor(las) &lt;- "tls"</code>.</p></div></div>
+<table class="stack"><thead><tr><th>Daten</th><th>Standard</th><th>Warum</th></tr></thead><tbody>
+<tr><td>ALS</td><td>2D: Grid-Partition</td><td>über 99 % der Streuung liegt in XY, Punkte gleichmässig verteilt</td></tr>
+<tr><td>TLS, UAV, Photogrammetrie</td><td>3D: Octree</td><td>Punkte in XYZ verteilt, ungleichmässig</td></tr>
+</tbody></table>
+<h3>Räumlicher Index (Dateien)</h3>
+<div class="r"><svg class="i"><use href="#i-index"/></svg><div><code>rlas::writelax("datei.laz")</code><p>Erzeugt eine .lax-Datei neben der LAS/LAZ. Besser: lasindex aus LAStools. Beschleunigt clip_*() und das Laden von Puffern im Katalog stark.</p></div></div>
+<div class="r"><svg class="i"><use href="#i-par"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#set_lidr_threads">set_lidr_threads</a>(4) · get_lidr_threads()</code><p>Threads für interne Berechnungen. Seit 4.3.4 dekodiert readLAS() lokale LAZ-Dateien parallel (mit rlas ab 1.9.6).</p></div></div>
+<div class="r"><svg class="i"><use href="#i-par"/></svg><div><code><a href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#lidR-parallelism">?lidR-parallelism</a></code><p>Wie Threads und future-Worker zusammenspielen.</p></div></div>
+<div class="tip"><b>Produktion statt Forschung?</b> Für Terabytes empfehlen die Autoren das Schwesterpaket <a class="lk" href="https://github.com/r-lidar/lasR">lasR</a>: viel schneller, auch aus Python, aber weniger bequem für Experimente in R.</div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="notes" style="--c:#b42318">
+<header><h2>Buch und aktuelles Paket: Unterschiede</h2><a href="https://github.com/r-lidar/lidR/blob/master/NEWS.md">NEWS.md ↗</a></header>
+<div class="body" style="grid-template-columns:minmax(0,1fr)">
+<div>
+<p style="margin-top:4px">Beim Abgleich des Buchs mit den Hilfeseiten von lidR 4.3.4 sind diese Punkte aufgefallen. Das Cheatsheet folgt jeweils der Hilfe.</p>
+<table class="stack"><thead><tr><th>Im Buch</th><th>Aktuell</th><th>Beleg</th></tr></thead><tbody>
+<tr><td><code>readALSLAS()</code>, <code>readTLSLAS()</code> (Kapitel Spatial indexing)</td><td>veraltet; <code>readALS()</code>, <code>readTLS()</code> seit 4.2.0</td><td>NEWS 4.2.0, Hilfe <a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#deprecated">deprecated</a></td></tr>
+<tr><td><code>tree_metrics()</code>, <code>grid_metrics()</code> (Kapitel Metriken)</td><td>alte Namen; heute <code>crown_metrics()</code>, <code>pixel_metrics()</code></td><td>Hilfe <a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#old_spatial_packages">old_spatial_packages</a></td></tr>
+<tr><td><code>filter_surfacepoints()</code> (Rumple-Index)</td><td>veraltet; <code>decimate_points(las, highest(res))</code></td><td>Hilfe deprecated</td></tr>
+<tr><td><code>spikefree()</code>: Parameter «buffer_distance»</td><td>heisst <code>height_buffer</code></td><td>Hilfe <a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#dsm_spikefree">dsm_spikefree</a></td></tr>
+<tr><td>PTD: <code>res = 20</code> für Wald</td><td>Hilfe nennt 10 m für Wald (Standard 10), 50 m für Siedlung</td><td>Hilfe <a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#ptd">ptd</a></td></tr>
+<tr><td>Plugins: classify_ground() mit csf, pmf, mcc</td><td>zusätzlich <code>ptd()</code> seit 4.3.0</td><td>NEWS 4.3.0</td></tr>
+<tr><td>MCC «Evans and Hudak 2016»</td><td>Artikel ist von 2007 (IEEE TGRS 45(4))</td><td>Hilfe <a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#gnd_mcc">gnd_mcc</a></td></tr>
+<tr><td>.lax-Beispiel: indexiert 45 s, ohne Index 4 s</td><td>Zahlen offensichtlich vertauscht; der Text beschreibt den Index als grossen Gewinn</td><td>Buch Kapitel 19</td></tr>
+<tr><td><code>plot(ctg, chunk = TRUE)</code></td><td>Argument heisst <code>chunk_pattern</code> (chunk klappt per Teilabgleich)</td><td>Hilfe <a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html#plot">plot</a></td></tr>
+<tr><td><code>point_metrics()</code> mit Hinweis auf Entfernung</td><td>in 4.1.2 entfernt, seit 4.3.1 zurück</td><td>NEWS 4.3.1</td></tr>
+</tbody></table>
+<p style="font-size:15px;color:var(--mut)">Versionen laut NEWS.md: CRAN-Release 4.3.3 (September 2026), Entwicklungsversion 4.3.4 auf r-universe.</p>
+</div>
+</div>
+</section>
+
+<section class="sec" id="src" style="--c:#343a40">
+<header><h2>Quellen</h2></header>
+<ol class="src">
+<li>Roussel, J.-R., Goodbody, T. R. H., Tompalski, P. <i>The lidR package</i> (lidRbook). <a class="lk" href="https://r-lidar.github.io/lidRbook/index.html">r-lidar.github.io/lidRbook</a>, Lizenz CC BY-NC-SA 2.0.</li>
+<li>lidR Reference Manual, Version 4.3.4. <a class="lk" href="https://r-lidar.r-universe.dev/lidR/doc/manual.html">r-lidar.r-universe.dev</a>.</li>
+<li>lidR NEWS.md und Quellcode. <a class="lk" href="https://github.com/r-lidar/lidR">github.com/r-lidar/lidR</a>.</li>
+<li>Roussel, J.-R. et al. (2020). lidR: An R package for analysis of Airborne Laser Scanning (ALS) data. <i>Remote Sensing of Environment</i> 251, 112061. <a class="lk" href="https://doi.org/10.1016/j.rse.2020.112061">doi:10.1016/j.rse.2020.112061</a></li>
+<li>Axelsson, P. (2000). DEM generation from laser scanner data using adaptive TIN models. <i>IAPRS</i> 33(B4), 110 bis 117. <a class="lk" href="https://www.isprs.org/proceedings/xxxiii/congress/part4/111_xxxiii-part4.pdf">PDF</a></li>
+<li>Zhang, W. et al. (2016). An easy-to-use airborne LiDAR data filtering method based on cloth simulation. <i>Remote Sensing</i> 8(6), 501. <a class="lk" href="https://www.mdpi.com/2072-4292/8/6/501">mdpi.com</a></li>
+<li>Zhang, K. et al. (2003). A progressive morphological filter for removing nonground measurements from airborne LIDAR data. <i>IEEE TGRS</i> 41(4), 872 bis 882. <a class="lk" href="https://doi.org/10.1109/TGRS.2003.810682">doi:10.1109/TGRS.2003.810682</a></li>
+<li>Evans, J. S., Hudak, A. T. (2007). A multiscale curvature algorithm for classifying discrete return LiDAR in forested environments. <i>IEEE TGRS</i> 45(4), 1029 bis 1038.</li>
+<li>Khosravipour, A. et al. (2014). Generating pit-free canopy height models from airborne lidar. <i>PE&amp;RS</i> 80(9), 863 bis 872.</li>
+<li>Khosravipour, A., Skidmore, A. K., Isenburg, M. (2016). Generating spike-free digital surface models using LiDAR raw point clouds. <i>JAG</i> 52, 104 bis 114. <a class="lk" href="https://doi.org/10.1016/j.jag.2016.06.005">doi:10.1016/j.jag.2016.06.005</a></li>
+<li>Dalponte, M., Coomes, D. A. (2016). Tree-centric mapping of forest carbon density from airborne laser scanning and hyperspectral data. <i>Methods Ecol. Evol.</i> 7, 1236 bis 1245. <a class="lk" href="https://doi.org/10.1111/2041-210X.12575">doi:10.1111/2041-210X.12575</a></li>
+<li>Li, W. et al. (2012). A new method for segmenting individual trees from the lidar point cloud. <i>PE&amp;RS</i> 78(1), 75 bis 84.</li>
+<li>Silva, C. A. et al. (2016). Imputation of individual longleaf pine tree attributes from field and LiDAR data. <i>Can. J. Remote Sens.</i> 42(5), 554 bis 573. <a class="lk" href="https://doi.org/10.1080/07038992.2016.1196582">doi:10.1080/07038992.2016.1196582</a></li>
+<li>Limberger, F. A., Oliveira, M. M. (2015). Real-time detection of planar regions in unorganized point clouds. <i>Pattern Recognition</i> 48(6), 2043 bis 2053. <a class="lk" href="https://doi.org/10.1016/j.patcog.2014.12.020">doi:10.1016/j.patcog.2014.12.020</a></li>
+<li>Wing, B. M. et al. (2015). Individual snag detection using neighborhood attribute filtered airborne lidar data. <i>Remote Sensing of Environment</i> 163, 165 bis 179. <a class="lk" href="https://doi.org/10.1016/j.rse.2015.03.013">doi:10.1016/j.rse.2015.03.013</a></li>
+<li>St-Onge, B. (2008). Methods for improving the quality of a true orthomosaic of Vexcel UltraCam images created using a lidar digital surface model. <i>Proc. SilviLaser 2008</i>, 555 bis 562.</li>
+</ol>
+</section>
+<p class="foot">Dieses Cheatsheet fasst das lidRbook zusammen und steht deshalb ebenfalls unter CC BY-NC-SA 2.0. Code-Beispiele folgen dem Buch und den Hilfeseiten; Parameterwerte sind Beispiele, keine Empfehlung für deine Daten.</p>
+</main>
+
+
+<script type="application/json" id="fndata">{"meta":{"ref":"https://r-lidar.r-universe.dev/lidR/doc/manual.html#","refText":"Thema «{a}» im Referenzhandbuch","setup":"library(lidR)","foot":"Läuft mit den Beispieldaten des Pakets.","version":"lidR 4.3.4","bookName":"lidRbook"},"ex":{"readLAS":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f, select = \"xyzic\", filter = \"-keep_first\")\nlas\nnames(las)","out":"class        : LAS (v1.2 format 1)\nmemory       : 1.7 Mb \nextent       : 684766.4, 684993.3, 5017773, 5018007 (xmin, xmax, ymin, ymax)\ncoord. ref.  : NAD83 / UTM zone 17N \narea         : 51544 m²\npoints       : 55.8 thousand points\ntype         : airborne\ndensity      : 1.08 points/m²\n[1] \"X\"              \"Y\"              \"Z\"              \"Intensity\"     \n[5] \"Classification\"","img":null,"note":null},"readALS":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readALS(f)        # luftgestützt\nsensor(las, h = TRUE)\nindex(las, h = TRUE)\nindex(las) <- \"octree\"   # Index von Hand wählen\nindex(las, h = TRUE)","out":"[1] \"ALS\"\n[1] \"automatic\"\n[1] \"octree\"","img":null,"note":null},"readMSLAS":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\n# Demo: dieselbe Datei dreimal als Kanal 1, 2, 3\nms <- readMSLAS(f, f, f, filter = \"-keep_first\")\ntable(ms$ScannerChannel)","out":"Meldung: Multispectral data read from point format < 6 with no ScannerChannel attribute. The LAS object has been upgraded to LAS 1.4 prf 6 with a ScannerChannel.\n    1     2     3 \n55756 55756 55756 ","img":null,"note":null},"readLASheader":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nhdr <- readLASheader(f)\nhdr","out":"File signature:           LASF \nFile source ID:           0 \nGlobal encoding:\n - GPS Time Type: GPS Week Time \n - Synthetic Return Numbers: no \n - Well Know Text: CRS is GeoTIFF \n - Aggregate Model: false \nProject ID - GUID:        00000000-0000-0000-0000-000000000000 \nVersion:                  1.2\nSystem identifier:        LAStools (c) by rapidlasso GmbH \nGenerating software:      las2las (version 171231) \nFile creation d/y:        0/0\nheader size:              227 \nOffset to point data:     321 \nNum. var. length record:  1 \nPoint data format:        1 \nPoint data record length: 28 \nNum. of point records:    81590 \nNum. of points by return: 55756 21493 3999 342 0 \nScale factor X Y Z:       0.01 0.01 0.01 \nOffset X Y Z:             0 0 0 \nmin X Y Z:                684766.4 5017773 0 \nmax X Y Z:                684993.3 5018007 29.97 \nVariable Length Records (VLR):\n   Variable Length Record 1 of 1 \n       Description: by LAStools of rapidlasso GmbH \n       Tags:\n          Key 1024 value 1 \n          Key 3072 value 26917 \n          Key 3076 value 9001 \n          Key 4099 value 9001 \nExtended Variable Length Records (EVLR):  void","img":null,"note":null},"las_check":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas_check(las)","out":" Checking the data\n  - Checking coordinates... ✓\n  - Checking coordinates type... ✓\n  - Checking coordinates range... ✓\n  - Checking coordinates quantization... ✓\n  - Checking attributes type... ✓\n  - Checking ReturnNumber validity... ✓\n  - Checking NumberOfReturns validity... ✓\n  - Checking ReturnNumber vs. NumberOfReturns... ✓\n  - Checking RGB validity... ✓\n  - Checking absence of NAs... ✓\n  - Checking duplicated points... ✓\n  - Checking degenerated ground points... ✓\n  - Checking attribute population...\n    🛈 'ScanDirectionFlag' attribute is not populated\n    🛈 'EdgeOfFlightline' attribute is not populated\n  - Checking gpstime incoherances ✓\n  - Checking flag attributes... ✓\n  - Checking user data attribute... ✓\n Checking the header\n  - Checking header completeness... ✓\n  - Checking scale factor validity... ✓\n  - Checking point data format ID validity... ✓\n  - Checking extra bytes attributes validity... ✓\n  - Checking the bounding box validity... ✓\n  - Checking coordinate reference system... ✓\n Checking header vs data adequacy\n  - Checking attributes vs. point format... ✓\n  - Checking header bbox vs. actual content... ✓\n  - Checking header number of points vs. actual content... ✓\n… (17 weitere Zeilen)","img":null,"note":null},"print":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nprint(las)","out":"class        : LAS (v1.2 format 1)\nmemory       : 4.4 Mb \nextent       : 684766.4, 684993.3, 5017773, 5018007 (xmin, xmax, ymin, ymax)\ncoord. ref.  : NAD83 / UTM zone 17N \narea         : 51572 m²\npoints       : 81.6 thousand points\ntype         : airborne\ndensity      : 1.58 points/m²\ndensity      : 1.08 pulses/m²","img":null,"note":null},"header":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f, select = \"xyzi\")\nhdr <- header(las)\nhdr[[\"X scale factor\"]]\nhead(payload(las), 3)","out":"[1] 0.01\n          X       Y     Z Intensity\n      <num>   <num> <num>     <int>\n1: 684992.2 5018007 17.30        41\n2: 684992.6 5018006 17.03        54\n3: 684993.0 5018005 16.14        51","img":null,"note":null},"st_crs":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nst_crs(las)$Name\nepsg(las)","out":"[1] \"NAD83 / UTM zone 17N\"\n[1] 26917","img":null,"note":null},"npoints":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nnpoints(las)\nst_area(las)       # m²\ndensity(las)       # Punkte pro m²","out":"[1] 81590\n51572 [m^2]\n[1] 1.58206","img":null,"note":null},"writeLAS":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f, filter = \"-keep_first\")\nout <- tempfile(fileext = \".laz\")\nwriteLAS(las, out)\nround(file.size(out) / 1e6, 2)   # MB\nnpoints(readLAS(out))","out":"[1] 0.23\n[1] 55756","img":null,"note":null},"filter_poi":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nveg <- filter_poi(las, Classification == 1L, Z > 2)\nc(alle = npoints(las), vegetation = npoints(veg))","out":"      alle vegetation \n     81590      69950 ","img":null,"note":null},"filter_first":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\ntable(las$ReturnNumber)\nc(alle    = npoints(las),\n  erste   = npoints(filter_first(las)),\n  letzte  = npoints(filter_last(las)),\n  einzeln = npoints(filter_single(las)))","out":"    1     2     3     4 \n55756 21493  3999   342 \n   alle   erste  letzte einzeln \n  81590   55756   55814   34337 ","img":null,"note":null},"filter_ground":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\ngnd <- filter_ground(las)\nunique(gnd$Classification)\nnpoints(gnd)","out":"[1] 2\n[1] 7389","img":null,"note":null},"filter_duplicates":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\ndup <- rbind(las, las[1:50])      # 50 Punkte doppelt\nc(vorher = npoints(dup), nachher = npoints(filter_duplicates(dup)))","out":" vorher nachher \n  81640   81590 ","img":null,"note":null},"clip_circle":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nplot1 <- clip_circle(las, xcenter = 684880, ycenter = 5017890, radius = 15)\nnpoints(plot1)\nwith(payload(plot1), plot(X, Y, asp = 1, pch = 20, cex = 0.4,\n     col = ifelse(Classification == 2, \"tan4\", \"darkgreen\")))","out":"[1] 1228","img":"clip_circle.png","note":null},"clip_rectangle":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nsub <- clip_rectangle(las, 684850, 5017850, 684900, 5017900)\nsf::st_bbox(sub)\nnpoints(sub)","out":"   xmin    ymin    xmax    ymax \n 684850 5017850  684900 5017900 \n[1] 4563","img":null,"note":null},"clip_roi":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nplots <- sf::st_read(system.file(\"extdata\", \"efi_plot.shp\", package = \"lidR\"), quiet = TRUE)\nrois <- clip_roi(las, plots, radius = 11.28)\nlength(rois)\nsapply(rois, npoints)","out":"[1] 5\n[1] 576 562 793 710 426","img":null,"note":null},"clip_polygon":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\ntri <- clip_polygon(las, xpoly = c(684820, 684940, 684880, 684820),\n                         ypoly = c(5017800, 5017800, 5017950, 5017800))\nnpoints(tri)\nplot(Y ~ X, data = payload(tri), asp = 1, pch = 20, cex = 0.3)","out":"[1] 14981","img":"clip_polygon.png","note":null},"clip_transect":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\np1 <- c(273457, 5274357)\np2 <- c(273542, 5274542)\ntr <- clip_transect(las, p1, p2, width = 4, xz = TRUE)\nwith(payload(tr), plot(X, Z, asp = 1, pch = 20, cex = 0.5,\n     col = ifelse(Classification == 2, \"tan4\", \"darkgreen\")))","out":"","img":"clip_transect.png","note":null},"las1100":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas$Z[1:5]                    # ein Attribut\nsub <- las[1:100]             # Punkte nach Index\nnpoints(sub)\nhead(las@data[, .(X, Y, Z)], 3)   # data.table-Syntax","out":"[1] 17.30 17.03 16.14 11.10 17.58\n[1] 100\n          X       Y     Z\n      <num>   <num> <num>\n1: 684992.2 5018007 17.30\n2: 684992.6 5018006 17.03\n3: 684993.0 5018005 16.14","img":null,"note":null},"add_attribute":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- add_attribute(las, las$Z > 10, \"hoch\")              # nur in R\nlas <- add_lasattribute(las, las$Intensity / 2, \"ihalf\", \"halbe Intensitaet\")\nout <- tempfile(fileext = \".las\")\nwriteLAS(las, out)\ntail(names(readLAS(out)), 2)   # \"hoch\" fehlt, \"ihalf\" ist dabei","out":"[1] \"PointSourceID\" \"ihalf\"        ","img":null,"note":null},"merge_spatial":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlakes <- sf::st_read(system.file(\"extdata\", \"lake_polygons_UTM17.shp\", package = \"lidR\"), quiet = TRUE)\nlas <- merge_spatial(las, lakes, \"im_see\")\ntable(las$im_see)","out":"FALSE  TRUE \n74552  7038 ","img":null,"note":null},"classify_poi":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlakes <- sf::st_read(system.file(\"extdata\", \"lake_polygons_UTM17.shp\", package = \"lidR\"), quiet = TRUE)\nlas <- classify_poi(las, LASWATER, poi = ~Classification == 2, roi = lakes)\ntable(las$Classification)","out":"    1     2     9 \n74201  2599  4790 ","img":null,"note":null},"decimate_points":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\ndensity(las)\nthin1 <- decimate_points(las, random(density = 1))\nthin2 <- decimate_points(las, homogenize(density = 1, res = 5))\nc(random = density(thin1), homogenize = density(thin2))\nplot(rasterize_density(thin2, res = 5), main = \"homogenize(): Punktdichte\")","out":"[1] 1.58206\n    random homogenize \n 1.0195319  0.9888004 ","img":"decimate_points.png","note":null},"highest":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\ntop <- decimate_points(las, highest(res = 1))   # höchster Punkt pro m²\nbot <- decimate_points(las, lowest(res = 1))\nc(alle = npoints(las), highest = npoints(top), lowest = npoints(bot))","out":"   alle highest  lowest \n  37657    8072    8072 ","img":null,"note":null},"random_per_voxel":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nv1 <- decimate_points(las, random_per_voxel(res = 1, n = 1))\nv2 <- decimate_points(las, barycenter_per_voxel(res = 1))\nc(alle = npoints(las), random = npoints(v1), barycenter = npoints(v2))","out":"      alle     random barycenter \n     37657      21601      21384 ","img":null,"note":null},"voxelize_points":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nvox <- voxelize_points(las, res = 2)\nc(punkte = npoints(las), voxel = npoints(vox))","out":"punkte  voxel \n 37657   9342 ","img":null,"note":null},"smooth_height":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\ns <- smooth_height(las, size = 2)\nsummary(las$Z)\nsummary(s$Z)","out":"   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n   0.00    1.81   14.08   12.01   18.67   32.07 \n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n   0.03    7.29   12.92   12.08   17.30   31.00 ","img":null,"note":null},"retrieve_pulses":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- retrieve_pulses(las)\nhead(las@data[, .(gpstime, ReturnNumber, pulseID)], 4)\nlength(unique(las$pulseID))","out":"    gpstime ReturnNumber pulseID\n      <num>        <int>   <int>\n1: 483825.9            1       1\n2: 483825.9            1       2\n3: 483825.9            1       3\n4: 483825.9            2       3\n[1] 56979","img":null,"note":null},"las_rescale":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nheader(las)[[\"X scale factor\"]]\nlas <- las_rescale(las, xscale = 0.001, yscale = 0.001, zscale = 0.001)\nheader(las)[[\"X scale factor\"]]\nlas <- las_update(las)    # Header nach Änderungen aktualisieren","out":"[1] 0.01\nMeldung: X coordinates were moved by 0 on average\nMeldung: Y coordinates were moved by 0 on average\nMeldung: Z coordinates were moved by 0 on average\n[1] 0.001","img":null,"note":null},"plot":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nplot(las, color = \"Z\", bg = \"white\", size = 3)","out":"","img":"plot.png","note":null,"d3":true},"add_dtm3d":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\ndtm <- rasterize_terrain(las, res = 2, algorithm = tin())\nx <- plot(filter_poi(las, Classification != 2), bg = \"white\", size = 2)\nadd_dtm3d(x, dtm)","out":"","img":"add_dtm3d.png","note":null,"d3":true},"add_treetops3d":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nttops <- locate_trees(las, lmf(ws = 5))\nx <- plot(las, bg = \"white\", size = 2)\nadd_treetops3d(x, ttops)","out":"","img":"add_treetops3d.png","note":null,"d3":true},"plot_dtm3d":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\ndtm <- rasterize_terrain(las, res = 1, algorithm = tin())\nplot_dtm3d(dtm, bg = \"white\")","out":"","img":"plot_dtm3d.png","note":null,"d3":true},"heightcolors":{"code":"height.colors(4)\nforest.colors(3)\nop <- par(mfrow = c(4, 1), mar = c(0.5, 7, 0.5, 0.5))\nfor (p in c(\"height.colors\", \"forest.colors\", \"pastel.colors\", \"random.colors\")) {\n  barplot(rep(1, 30), col = get(p)(30), border = NA, axes = FALSE, space = 0)\n  mtext(p, side = 2, las = 1, cex = 0.75)\n}\npar(op)","out":"[1] \"#0000FF\" \"#00EEEE\" \"#FFFF00\" \"#FF0000\"\n[1] \"#006400\" \"#48A948\" \"#90EE90\"","img":"heightcolors.png","note":null},"classify_noise":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nset.seed(1)   # Demo: 20 künstliche Ausreisser 60 m über dem Gelände\nid <- sample(npoints(las), 20)\nlas$Z[id] <- las$Z[id] + 60\nlas <- classify_noise(las, sor(k = 10, m = 3))\ntable(las$Classification)","out":"    1     2     9    18 \n61253  8157  3895    98 ","img":null,"note":null},"ivf":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nset.seed(1)\nid <- sample(npoints(las), 20)\nlas$Z[id] <- las$Z[id] + 60\nlas <- classify_noise(las, ivf(res = 5, n = 6))\nsum(las$Classification == LASNOISE)","out":"[1] 27","img":null,"note":null},"remove_noise":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- classify_noise(las, sor(k = 10, m = 3))\nclean <- remove_noise(las)\nc(vorher = npoints(las), nachher = npoints(clean))","out":" vorher nachher \n  73403   72501 ","img":null,"note":null},"classify_ground":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f, select = \"xyzrn\")\nlas <- classify_ground(las, ptd(res = 20))\ntable(las$Classification)\ntr <- clip_transect(las, c(273457, 5274357), c(273542, 5274542), width = 4, xz = TRUE)\nwith(payload(tr), plot(X, Z, asp = 1, pch = 20, cex = 0.5,\n     col = ifelse(Classification == 2, \"tan4\", \"grey60\")))","out":"    1     2 \n48991 24412 ","img":"classify_ground.png","note":null},"csf":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f, select = \"xyzrn\")\nlas <- classify_ground(las, csf(sloop_smooth = TRUE, class_threshold = 1,\n                                cloth_resolution = 1, time_step = 1))\ntable(las$Classification)","out":"    1     2 \n46688 26715 ","img":null,"note":null},"pmf":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f, select = \"xyzrn\")\nlas <- classify_ground(las, pmf(ws = seq(3, 12, 3), th = seq(0.1, 1.5, length.out = 4)))\ntable(las$Classification)","out":"    1     2 \n54255 19148 ","img":null,"note":null},"mcc":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f, select = \"xyzrn\")\nlas <- classify_ground(las, mcc(s = 1.5, t = 0.3))\ntable(las$Classification)","out":"    1     2 \n52626 20777 ","img":null,"note":null},"rasterize_terrain":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\ndtm <- rasterize_terrain(las, res = 1, algorithm = tin())\ndtm\nplot(dtm, col = gray(1:50 / 50))","out":"class       : SpatRaster\nsize        : 286, 286, 1  (nrow, ncol, nlyr)\nresolution  : 1, 1  (x, y)\nextent      : 273357, 273643, 5274357, 5274643  (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83(CSRS) / MTM zone 7 (EPSG:2949)\nsource(s)   : memory\nname        :         Z\nmin value   : 789.00325\nmax value   :  814.7855","img":"rasterize_terrain.png","note":null},"knnidw":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\ndtm <- rasterize_terrain(las, res = 1, algorithm = knnidw(k = 10, p = 2, rmax = 50))\nterra::global(dtm, \"range\", na.rm = TRUE)\nplot(dtm, col = gray(1:50 / 50))","out":"     min     max\nZ 789.02 814.785","img":"knnidw.png","note":null},"kriging":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- clip_rectangle(las, 273450, 5274450, 273550, 5274550)  # klein: Kriging ist langsam\ndtm <- rasterize_terrain(las, res = 1, algorithm = kriging(k = 40))\nplot(dtm, col = gray(1:50 / 50))","out":"","img":"kriging.png","note":null},"rasterize_density":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nd <- rasterize_density(las, res = 10)\nd\nplot(d)","out":"class       : SpatRaster\nsize        : 24, 24, 1  (nrow, ncol, nlyr)\nresolution  : 10, 10  (x, y)\nextent      : 684760, 685000, 5017770, 5018010  (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 17N (EPSG:26917)\nsource(s)   : memory\nname        : density\nmin value   :    0.01\nmax value   :    2.39","img":"rasterize_density.png","note":null},"normalize_height":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nnlas <- normalize_height(las, tin())\nrange(las$Z)\nrange(nlas$Z)\nrange(filter_ground(nlas)$Z)     # Boden exakt 0\ntr <- clip_transect(nlas, c(273457, 5274357), c(273542, 5274542), width = 4, xz = TRUE)\nwith(payload(tr), plot(X, Z, asp = 1, pch = 20, cex = 0.5,\n     col = ifelse(Classification == 2, \"tan4\", \"darkgreen\")))","out":"[1] 788.9932 829.7582\n[1] -2.47575 20.97725\n[1] 0 0","img":"normalize_height.png","note":null},"unnormalize_height":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nnlas <- normalize_height(las, tin())\nback <- unnormalize_height(nlas)\nall.equal(back$Z, las$Z)","out":"[1] TRUE","img":null,"note":null},"height_above_ground":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- height_above_ground(las, tin())\nsummary(las$Z)     # unverändert\nsummary(las$hag)   # Höhe über Boden","out":"   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n  789.0   805.8   808.7   809.1   812.7   829.8 \n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n-2.4758  0.2527  2.6995  3.7738  6.2981 20.9773 ","img":null,"note":null},"track_sensor":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nsensor <- track_sensor(las, Roussel2020(pmin = 15))\nsensor[1:3, ]\nplot(sf::st_geometry(sensor), pch = 19, cex = 0.9, axes = TRUE)","out":"Simple feature collection with 3 features and 3 fields\nGeometry type: POINT\nDimension:     XYZ\nBounding box:  xmin: 273319.5 ymin: 5274401 xmax: 273386.6 ymax: 5274401\nz_range:       zmin: 3099.513 zmax: 3107.483\nProjected CRS: NAD83(CSRS) / MTM zone 7\n    gpstime PointSourceID SCORE                       geometry\n1 220367381             3    22 POINT Z (273319.5 5274401 3...\n2 220367382             3    28 POINT Z (273350.8 5274401 3...\n3 220367382             3    23 POINT Z (273386.6 5274401 3...","img":"track_sensor.png","note":null},"Gatziolis2019":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nsensor <- track_sensor(las, Gatziolis2019())\nnrow(sensor)","out":"[1] 9","img":null,"note":null},"normalize_intensity":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nsensor <- track_sensor(las, Roussel2020(pmin = 15))\nlas <- normalize_intensity(las, range_correction(sensor, Rs = 2000))\nsummary(las$RawIntensity)\nsummary(las$Intensity)","out":"   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n   51.0   539.0   893.0   861.2  1178.0  2438.0 \n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n     70     739    1226    1184    1621    3364 ","img":null,"note":null},"rasterize_canopy":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nchm <- rasterize_canopy(las, res = 0.5, algorithm = p2r(subcircle = 0.15))\nchm\nplot(chm, col = height.colors(50))","out":"class       : SpatRaster\nsize        : 180, 180, 1  (nrow, ncol, nlyr)\nresolution  : 0.5, 0.5  (x, y)\nextent      : 481260, 481350, 3812921, 3813011  (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 12N (EPSG:26912)\nsource(s)   : memory\nname        :     Z\nmin value   :     0\nmax value   : 32.07","img":"rasterize_canopy.png","note":null},"dsmtin":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nchm <- rasterize_canopy(las, res = 0.5, algorithm = dsmtin(max_edge = 8))\nplot(chm, col = height.colors(50))","out":"","img":"dsmtin.png","note":null},"pitfree":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nchm <- rasterize_canopy(las, 0.5, pitfree(thresholds = c(0, 10, 20), max_edge = c(0, 1.5)))\nplot(chm, col = height.colors(50))","out":"","img":"pitfree.png","note":null},"spikefree":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nspacing <- sqrt(1 / density(las))         # mittlerer Punktabstand\nspacing\nchm <- rasterize_canopy(las, 0.5, spikefree(freeze_distance = 3 * spacing))\nplot(chm, col = height.colors(50))","out":"[1] 0.4629858","img":"spikefree.png","note":null},"lspikefree":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f, filter = \"-keep_first\")\nchm <- rasterize_canopy(las, 0.5, lspikefree())\nplot(chm, col = height.colors(50))","out":"","img":"lspikefree.png","note":null},"pitfill_stonge2008":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nchm <- rasterize_canopy(las, 0.5, dsmtin())     # mit Gruben\nfilled <- pitfill_stonge2008(chm)\nterra::global(filled - chm, c(\"max\", \"mean\"), na.rm = TRUE)   # aufgefüllt (m)\nplot(filled, col = height.colors(50))","out":"      max      mean\nZ 22.8505 0.2629007","img":"pitfill_stonge2008.png","note":null},"locate_trees":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nttops <- locate_trees(las, lmf(ws = 5))\nttops\nchm <- rasterize_canopy(las, 0.5, p2r(0.15))\nplot(chm, col = height.colors(50))\nplot(sf::st_geometry(ttops), add = TRUE, pch = 3)","out":"Simple feature collection with 177 features and 2 fields\nAttribute-geometry relationships: constant (2)\nGeometry type: POINT\nDimension:     XYZ\nBounding box:  xmin: 481260 ymin: 3812921 xmax: 481349.8 ymax: 3813011\nz_range:       zmin: 2.42 zmax: 32.07\nProjected CRS: NAD83 / UTM zone 12N\nFirst 10 features:\n   treeID     Z                       geometry\n1       1 16.00  POINT Z (481294.7 3813011 16)\n2       2 26.95 POINT Z (481281.9 3813003 2...\n3       3 23.58 POINT Z (481278.4 3813002 2...\n4       4 19.75 POINT Z (481265.3 3812996 1...\n5       5 18.89 POINT Z (481261.8 3812999 1...\n6       6 22.67 POINT Z (481260.7 3812939 2...\n7       7 18.49 POINT Z (481262.9 3812935 1...\n8       8 24.12 POINT Z (481262.6 3812943 2...\n9       9 22.07 POINT Z (481264.7 3812951 2...\n10     10 23.61 POINT Z (481260.6 3812970 2...","img":"locate_trees.png","note":null},"manual":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nttops <- locate_trees(las, lmf(ws = 5))\nttops <- locate_trees(las, manual(detected = ttops))   # Spitzen von Hand korrigieren","out":"","img":null,"note":"Öffnet ein interaktives 3D-Fenster, in dem du mit der Maus Spitzen setzt. Ohne Bildschirm nicht ausführbar, deshalb keine Ausgabe."},"segment_trees":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nchm <- rasterize_canopy(las, 0.5, p2r(0.3))\nttops <- locate_trees(chm, lmf(ws = 5))\nlas <- segment_trees(las, dalponte2016(chm, ttops))\nlength(unique(na.omit(las$treeID)))\ncols <- pastel.colors(400)\nwith(payload(las), plot(X, Y, asp = 1, pch = 20, cex = 0.3, col = cols[treeID]))","out":"[1] 162","img":"segment_trees.png","note":null},"li2012":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- segment_trees(las, li2012(dt1 = 1.5, dt2 = 2, R = 2, Zu = 15, hmin = 2))\nlength(unique(na.omit(las$treeID)))\ncols <- pastel.colors(400)\nwith(payload(las), plot(X, Y, asp = 1, pch = 20, cex = 0.3, col = cols[treeID]))","out":"[1] 229","img":"li2012.png","note":null},"silva2016":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nchm <- rasterize_canopy(las, 0.5, p2r(0.3))\nttops <- locate_trees(chm, lmf(ws = 5))\nalgo <- silva2016(chm, ttops)\ncrowns <- algo()          # ohne Punktwolke: Raster mit Kronen-IDs\ncrowns\nplot(crowns, col = pastel.colors(200), legend = FALSE)","out":"class       : SpatRaster\nsize        : 180, 180, 1  (nrow, ncol, nlyr)\nresolution  : 0.5, 0.5  (x, y)\nextent      : 481260, 481350, 3812921, 3813011  (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 12N (EPSG:26912)\nsource(s)   : memory\nname        :   Z\nmin value   :   1\nmax value   : 167","img":"silva2016.png","note":null},"watershed":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nchm <- rasterize_canopy(las, 0.5, p2r(0.3))\ncrowns <- watershed(chm, th_tree = 2)()    # braucht EBImage\nlength(unique(terra::values(crowns, na.rm = TRUE)))\nplot(crowns, col = pastel.colors(200), legend = FALSE)","out":"[1] 182","img":"watershed.png","note":null},"crown_metrics":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)         # enthält schon treeID\ncrowns <- crown_metrics(las, .stdtreemetrics, geom = \"convex\")\nhead(crowns, 3)\nplot(crowns[\"convhull_area\"], main = \"Kronenfläche (m²)\")","out":"Simple feature collection with 3 features and 4 fields\nGeometry type: POLYGON\nDimension:     XY\nBounding box:  xmin: 481275.1 ymin: 3812998 xmax: 481297.5 ymax: 3813011\nProjected CRS: NAD83 / UTM zone 12N\n  treeID     Z npoints convhull_area                       geometry\n1      1 16.00      92        16.096 POLYGON ((481296.4 3813008,...\n2      2 26.95     201        39.381 POLYGON ((481286.4 3813003,...\n3      3 23.58     162        33.565 POLYGON ((481280.5 3813001,...","img":"crown_metrics.png","note":null},"cloud_metrics":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\ncloud_metrics(las, ~list(zmean = mean(Z), zmax = max(Z), n = length(Z)))","out":"$zmean\n[1] 13.27202\n$zmax\n[1] 29.97\n$n\n[1] 81590","img":null,"note":null},"pixel_metrics":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nm <- pixel_metrics(las, ~list(zmean = mean(Z), zsd = sd(Z)), res = 20)\nm\nplot(m)","out":"class       : SpatRaster\nsize        : 13, 12, 2  (nrow, ncol, nlyr)\nresolution  : 20, 20  (x, y)\nextent      : 684760, 685000, 5017760, 5018020  (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 17N (EPSG:26917)\nsource(s)   : memory\nnames       :     zmean,      zsd\nmin values  :  0.001342, 0.008155\nmax values  : 21.444137, 8.031065","img":"pixel_metrics.png","note":null},"stdmetrics":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nm <- pixel_metrics(las, .stdmetrics_z, res = 20)\nnames(m)","out":" [1] \"zmax\"         \"zmean\"        \"zsd\"          \"zskew\"       \n [5] \"zkurt\"        \"zentropy\"     \"pzabovezmean\" \"pzabove2\"    \n [9] \"zq5\"          \"zq10\"         \"zq15\"         \"zq20\"        \n[13] \"zq25\"         \"zq30\"         \"zq35\"         \"zq40\"        \n[17] \"zq45\"         \"zq50\"         \"zq55\"         \"zq60\"        \n[21] \"zq65\"         \"zq70\"         \"zq75\"         \"zq80\"        \n[25] \"zq85\"         \"zq90\"         \"zq95\"         \"zpcum1\"      \n[29] \"zpcum2\"       \"zpcum3\"       \"zpcum4\"       \"zpcum5\"      \n[33] \"zpcum6\"       \"zpcum7\"       \"zpcum8\"       \"zpcum9\"      ","img":null,"note":null},"plot_metrics":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nplots <- sf::st_read(system.file(\"extdata\", \"efi_plot.shp\", package = \"lidR\"), quiet = TRUE)\nD <- plot_metrics(las, .stdmetrics_z, plots, radius = 11.28)\nsf::st_drop_geometry(D)[, c(\"IDPEP\", \"VOI\", \"zmean\", \"zq85\")]","out":"  IDPEP       VOI     zmean    zq85\n1 PEPQ1 14.157140 15.223212 21.4225\n2 PEPQ2 12.720584 16.486673 22.0655\n3 PEPQ3 11.396656 16.132169 23.0420\n4 PEPQ4 11.597471 12.848352 19.0825\n5 PEPQ5  8.263425  8.403498 14.9125","img":null,"note":null},"hexagon_metrics":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nhex <- hexagon_metrics(las, ~list(zmax = max(Z)), area = 400)\nhex\nplot(hex[\"zmax\"])","out":"Simple feature collection with 168 features and 1 field\nGeometry type: POLYGON\nDimension:     XY\nBounding box:  xmin: 684744.9 ymin: 5017761 xmax: 685013.5 ymax: 5018027\nProjected CRS: NAD83 / UTM zone 17N\nFirst 10 features:\n   zmax                       geometry\n1    NA POLYGON ((684755.6 5017779,...\n2    NA POLYGON ((684755.6 5017817,...\n3    NA POLYGON ((684755.6 5017854,...\n4    NA POLYGON ((684755.6 5017891,...\n5    NA POLYGON ((684755.6 5017928,...\n6    NA POLYGON ((684755.6 5017965,...\n7  0.10 POLYGON ((684755.6 5018003,...\n8  0.13 POLYGON ((684766.4 5017761,...\n9  1.03 POLYGON ((684766.4 5017798,...\n10 0.41 POLYGON ((684766.4 5017835,...","img":"hexagon_metrics.png","note":null},"polygon_metrics":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nplots <- sf::st_read(system.file(\"extdata\", \"efi_plot.shp\", package = \"lidR\"), quiet = TRUE)\npolys <- sf::st_buffer(plots, 20)\npm <- polygon_metrics(las, ~list(zmax = max(Z), n = length(Z)), polys)\nsf::st_drop_geometry(pm)","out":"   zmax    n\n1 26.61 1798\n2 25.80 1854\n3 26.40 2507\n4 26.62 2161\n5 22.45 1319","img":null,"note":null},"voxel_metrics":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nvm <- voxel_metrics(las, ~list(N = length(Z)), res = 4)\nhead(vm)","out":"        X       Y     Z     N\n    <num>   <num> <num> <int>\n1: 481350 3813010     0     7\n2: 481346 3813010     0    44\n3: 481338 3813010     8     5\n4: 481334 3813006     0    10\n5: 481334 3813010     0     5\n6: 481330 3813010    20    21","img":null,"note":null},"point_metrics":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\npm <- point_metrics(las, ~list(imean = mean(Intensity)), k = 7)\nhead(pm, 4)","out":"   pointID    imean\n     <int>    <num>\n1:       1 156.0000\n2:       2 158.4286\n3:       3 144.8571\n4:       4 139.0000","img":null,"note":null},"point_eigenvalues":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nev <- point_eigenvalues(las, k = 20, metrics = TRUE)\nhead(ev, 3)","out":"   pointID eigen_largest eigen_medium eigen_smallest   curvature  linearity\n     <int>         <num>        <num>          <num>       <num>      <num>\n1:       1     0.4728169    0.4314565    0.007484049 0.008208378 0.08747661\n2:       2     0.5302067    0.3262015    0.009253112 0.010689067 0.38476536\n3:       3     0.5129053    0.3919678    0.006178992 0.006782260 0.23578911\n   planarity sphericity anisotropy\n       <num>      <num>      <num>\n1: 0.8966947 0.01582864  0.9841714\n2: 0.5977827 0.01745190  0.9825481\n3: 0.7521638 0.01204704  0.9879530","img":null,"note":null},"template_metrics":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\ntemplate <- terra::rast(terra::ext(sf::st_bbox(las)), resolution = 25, crs = sf::st_crs(las)$wkt)\nm <- template_metrics(las, ~max(Z), template)\nm","out":"class       : SpatRaster\nsize        : 9, 9, 1  (nrow, ncol, nlyr)\nresolution  : 25.21111, 26.01889  (x, y)\nextent      : 684766.4, 684993.3, 5017773, 5018007  (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 17N (EPSG:26917)\nsource(s)   : memory\nname        :    V1\nmin value   :  0.22\nmax value   : 29.97","img":null,"note":null},"rumple_index":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\ntop <- decimate_points(las, highest(1))\nr <- pixel_metrics(top, ~rumple_index(X, Y, Z), res = 15)\nr\nplot(r)","out":"class       : SpatRaster\nsize        : 7, 6, 1  (nrow, ncol, nlyr)\nresolution  : 15, 15  (x, y)\nextent      : 481260, 481350, 3812910, 3813015  (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 12N (EPSG:26912)\nsource(s)   : memory\nname        :       V1\nmin value   : 4.723745\nmax value   : 9.449192","img":"rumple_index.png","note":null},"readLAScatalog":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nctg","out":"class       : LAScatalog (v1.2 format 1)\nextent      : 684766.4, 684993.3, 5017773, 5018007 (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 17N \narea        : 53133.17 m²\npoints      : 81.6 thousand points\ntype        : airborne\ndensity     : 1.5 points/m²\ndensity     : 1 pulses/m²\nnum. files  : 1 ","img":null,"note":null},"opt_chunk_size":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nopt_chunk_size(ctg) <- 100\nopt_chunk_buffer(ctg) <- 15\nopt_chunk_alignment(ctg) <- c(0, 0)\nplot(ctg, chunk_pattern = TRUE)","out":"Meldung: Be careful, a chunk size smaller than 250 is likely to be irrelevant.","img":"opt_chunk_size.png","note":null},"opt_output_files":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nopt_output_files(ctg) <- paste0(tempdir(), \"/{*}_veg\")\nopt_select(ctg) <- \"xyzc\"\nopt_filter(ctg) <- \"-drop_class 2\"\nsummary(ctg)","out":"class       : LAScatalog (v1.2 format 1)\nextent      : 684766.4, 684993.3, 5017773, 5018007 (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 17N \narea        : 53133.17 m²\npoints      : 81.6 thousand points\ntype        : airborne\ndensity     : 1.5 points/m²\ndensity     : 1 pulses/m²\nnum. files  : 1 \nproc. opt.  : buffer: 30 | chunk: 0\ninput opt.  : select: xyzc | filter: -drop_class 2\noutput opt. : on disk | w2w guaranteed | merging enabled\ndrivers     :\n - Raster : no parameter\n - stars : NA_value = -999999  \n - Spatial : overwrite = FALSE  \n - SpatRaster : overwrite = FALSE  NAflag = -999999  \n - SpatVector : overwrite = FALSE  \n - LAS : no parameter\n - sf : quiet = TRUE  \n - data.frame : no parameter","img":null,"note":null},"opt_independent_files":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nopt_independent_files(ctg) <- TRUE\nopt_merge(ctg) <- FALSE\nopt_chunk_size(ctg)\nopt_chunk_buffer(ctg)\nopt_merge(ctg)","out":"[1] 0\n[1] 0\n[1] FALSE","img":null,"note":null},"set_lidr_threads":{"code":"set_lidr_threads(2)\nget_lidr_threads()","out":"[1] 2","img":null,"note":null},"catalog_retile":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nopt_chunk_size(ctg) <- 120\nopt_chunk_buffer(ctg) <- 0\nopt_output_files(ctg) <- paste0(tempdir(), \"/kachel_{XLEFT}_{YBOTTOM}\")\ntiles <- catalog_retile(ctg)\nbasename(tiles$filename)\nplot(tiles)","out":"Meldung: Be careful, a chunk size smaller than 250 is likely to be irrelevant.\n[1] \"kachel_684720_5017680.las\" \"kachel_684840_5017680.las\"\n[3] \"kachel_684960_5017680.las\" \"kachel_684720_5017800.las\"\n[5] \"kachel_684840_5017800.las\" \"kachel_684960_5017800.las\"\n[7] \"kachel_684720_5017920.las\" \"kachel_684840_5017920.las\"\n[9] \"kachel_684960_5017920.las\"","img":"catalog_retile.png","note":null},"catalog_intersect":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nopt_chunk_size(ctg) <- 120; opt_chunk_buffer(ctg) <- 0\nopt_output_files(ctg) <- paste0(tempdir(), \"/t_{XLEFT}_{YBOTTOM}\")\ntiles <- catalog_retile(ctg)\nplots <- sf::st_read(system.file(\"extdata\", \"efi_plot.shp\", package = \"lidR\"), quiet = TRUE)\nsub <- catalog_intersect(tiles, sf::st_buffer(plots[1, ], 5))\nbasename(sub$filename)\n# catalog_select(tiles) wählt Kacheln interaktiv auf der Karte","out":"Meldung: Be careful, a chunk size smaller than 250 is likely to be irrelevant.\n[1] \"t_684960_5017800.las\"","img":null,"note":null},"catalog_map":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nopt_chunk_size(ctg) <- 120\nopt_chunk_buffer(ctg) <- 10\nhoehe <- function(las) pixel_metrics(las, ~max(Z), res = 10)\nout <- catalog_map(ctg, hoehe)\nout","out":"Meldung: Be careful, a chunk size smaller than 250 is likely to be irrelevant.\nclass       : SpatRaster\nsize        : 24, 24, 1  (nrow, ncol, nlyr)\nresolution  : 10, 10  (x, y)\nextent      : 684760, 685000, 5017770, 5018010  (xmin, xmax, ymin, ymax)\ncoord. ref. : NAD83 / UTM zone 17N (EPSG:26917)\nsource(s)   : memory\nname        :    V1\nmin value   :     0\nmax value   : 29.97","img":null,"note":null},"catalog_apply":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nopt_chunk_size(ctg) <- 120\nopt_chunk_buffer(ctg) <- 10\nf_chunk <- function(chunk) {\n  las <- readLAS(chunk)\n  if (is.empty(las)) return(NULL)\n  las <- filter_poi(las, buffer == 0)        # Puffer entfernen\n  data.frame(n = npoints(las), zmax = max(las$Z))\n}\nres <- catalog_apply(ctg, f_chunk)\ndo.call(rbind, res)","out":"Meldung: Be careful, a chunk size smaller than 250 is likely to be irrelevant.\n      n  zmax\n1  1653 15.29\n2  3060 21.35\n3   965 17.86\n4 11489 29.14\n5 24240 28.63\n6  6171 26.61\n7 12687 28.18\n8 17683 29.97\n9  3642 24.12","img":null,"note":null},"plugins":{"code":"f <- system.file(\"extdata\", \"Topography.laz\", package = \"lidR\")\nlas <- readLAS(f)\nmba <- function(n = 1, m = 1, h = 8, extend = TRUE) {\n  f <- function(gnd, where) {\n    MBA::mba.points(gnd@data, where, n, m, h, extend)$xyz.est[, 3]\n  }\n  plugin_dtm(f)\n}\ndtm <- rasterize_terrain(las, res = 1, algorithm = mba(h = 6))\nplot(dtm, col = gray(1:50 / 50))","out":"","img":"plugins.png","note":null},"segment_shapes":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- segment_shapes(las, shp_plane(th1 = 25, th2 = 6, k = 25), \"planar\")\ntable(las$planar)","out":"FALSE  TRUE \n75115  6475 ","img":null,"note":null},"segment_snags":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f, select = \"xyzi\", filter = \"-keep_first\")\nbbpr <- matrix(c(0.80, 0.80, 0.70, 0.85, 0.85, 0.60,       # Wing et al. 2015,\n                 0.80, 0.80, 0.60, 0.90, 0.90, 0.55), 3, 4) # Tabelle 2\nlas <- segment_snags(las, wing2015(neigh_radii = c(1.5, 1, 2), BBPRthrsh_mat = bbpr))\ntable(las$snagCls)","out":"    0     1     3     4 \n37267   234   118    38 ","img":null,"note":null},"knn":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nnn <- knn(las, k = 5)\nstr(nn)","out":"List of 2\n $ nn.index: int [1:37657, 1:5] 13369 5 4 3 13369 37647 13094 13512 37352 36859 ...\n $ nn.dist : num [1:37657, 1:5] 0.793 0.324 0.298 0.298 0.169 ...","img":null,"note":null},"knn_distance":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- knn_distance(las, k = 10)\nsummary(las$distance)","out":"   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n 0.4345  0.7930  0.9746  1.0731  1.2243  6.8737 ","img":null,"note":null},"connected_components":{"code":"f <- system.file(\"extdata\", \"dbh.laz\", package = \"lidR\")\nlas <- readLAS(f)\nlas <- connected_components(las, res = 0.02, min_pts = 20)\ntable(las$clusterID)","out":"   0    1    6    7    8   10   12 \n  48 1070   21  113   54   42   21 ","img":null,"note":null},"fit_circle":{"code":"f <- system.file(\"extdata\", \"dbh.laz\", package = \"lidR\")\nlas <- readLAS(f)                       # TLS-Schnitt durch einen Stamm\nxyz <- as.matrix(las@data[, .(X, Y, Z)])\ncircle <- fit_circle(xyz)\nc(x = circle$center_x[[1]], y = circle$center_y[[1]], radius = circle$radius[[1]])\nwith(payload(las), plot(X, Y, asp = 1, pch = 20, cex = 0.4))\nsymbols(circle$center_x, circle$center_y, circles = circle$radius,\n        inches = FALSE, add = TRUE, fg = \"red\", lwd = 2)","out":"          x           y      radius \n101.4533065 152.0213065   0.1454745 ","img":"fit_circle.png","note":null},"st_concave_hull":{"code":"f <- system.file(\"extdata\", \"MixedConifer.laz\", package = \"lidR\")\nlas <- readLAS(f)\nhull <- st_concave_hull(las)\nsf::st_area(hull)\nplot(hull, col = \"grey90\")","out":"7967.991 [m^2]","img":"st_concave_hull.png","note":null},"catalog_boundaries":{"code":"f <- system.file(\"extdata\", \"Megaplot.laz\", package = \"lidR\")\nctg <- readLAScatalog(f)\nb <- catalog_boundaries(ctg, concavity = 1, length_threshold = 15)\nsf::st_area(b)\nplot(b, col = \"grey90\")","out":"52995.47 [m^2]","img":"catalog_boundaries.png","note":null},"interpret_waveform":{"code":"las <- readLAS(\"waveform.las\", select = \"xyzW\")\nfwf <- interpret_waveform(las)","out":"","img":null,"note":"Braucht eine Datei mit Full-Waveform-Daten. Die Beispieldaten von lidR enthalten keine, deshalb keine Ausgabe."}},"fn":{"readLAS":{"ex":"readLAS","book":{"url":"https://r-lidar.github.io/lidRbook/io.html#sec-read","ch":"2","cht":"Reading, Querying & Validating","sec":"Reading LiDAR data using readLAS"}},"readALS":{"ex":"readALS","book":{"url":"https://r-lidar.github.io/lidRbook/spatialindex.html#sec-spatial-indexing-oveview","ch":"19","cht":"Spatial indexing","sec":"Overview"},"bnote":"Im Buch noch unter dem alten Namen readALSLAS()."},"readTLS":{"ex":"readALS","book":{"url":"https://r-lidar.github.io/lidRbook/spatialindex.html#sec-spatial-indexing-oveview","ch":"19","cht":"Spatial indexing","sec":"Overview"},"bnote":"Im Buch noch unter dem alten Namen readTLSLAS()."},"index":{"ex":"readALS","book":{"url":"https://r-lidar.github.io/lidRbook/spatialindex.html#sec-spi-ALS-strategy","ch":"19","cht":"Spatial indexing","sec":"ALS strategies"}},"readMSLAS":{"ex":"readMSLAS","book":{"url":"https://r-lidar.github.io/lidRbook/point_metrics.html#sec-pba-applications-coloring","ch":"14","cht":"Derived metrics at point level","sec":"Multi-spectral coloring"}},"readLASheader":{"ex":"readLASheader","book":null},"las_check":{"ex":"las_check","book":{"url":"https://r-lidar.github.io/lidRbook/io.html#sec-asprs-compliance","ch":"2","cht":"Reading, Querying & Validating","sec":"Validating LiDAR Data"}},"print":{"ex":"print","book":{"url":"https://r-lidar.github.io/lidRbook/io.html#sec-read","ch":"2","cht":"Reading, Querying & Validating","sec":"Reading LiDAR data using readLAS"}},"summary":{"ex":"print","book":{"url":"https://r-lidar.github.io/lidRbook/io.html#sec-read","ch":"2","cht":"Reading, Querying & Validating","sec":"Reading LiDAR data using readLAS"}},"header":{"ex":"header","book":null},"payload":{"ex":"header","book":{"url":"https://r-lidar.github.io/lidRbook/view.html#sec-plot-crossection","ch":"3","cht":"Plotting","sec":"2D Rendering with ggplot"}},"st_crs":{"ex":"st_crs","book":null},"epsg":{"ex":"st_crs","book":{"url":"https://r-lidar.github.io/lidRbook/modelling.html#sec-modeling-read-data","ch":"17","cht":"The Area-Based Approach (ABA) to forest modelling","sec":"Read in data"}},"npoints":{"ex":"npoints","book":null},"density":{"ex":"npoints","book":null},"st_area":{"ex":"npoints","book":null},"writeLAS":{"ex":"writeLAS","book":{"url":"https://r-lidar.github.io/lidRbook/engine2.html","ch":"16","cht":"LAScatalog processing engine (2/2)","sec":""}},"filter_poi":{"ex":"filter_poi","book":{"url":"https://r-lidar.github.io/lidRbook/io.html#sec-filter","ch":"2","cht":"Reading, Querying & Validating","sec":"Parameter filter"}},"filter_first":{"ex":"filter_first","book":{"url":"https://r-lidar.github.io/lidRbook/outbox.html#sec-outbox-distance-returns","ch":"18","cht":"Thinking outside the box","sec":"Distance between returns"}},"filter_ground":{"ex":"filter_ground","book":{"url":"https://r-lidar.github.io/lidRbook/gnd.html#sec-csf","ch":"4","cht":"Ground Classification","sec":"Cloth Simulation Function"}},"filter_duplicates":{"ex":"filter_duplicates","book":null},"clip_circle":{"ex":"clip_circle","book":{"url":"https://r-lidar.github.io/lidRbook/engine.html#sec-engine-clip-single","ch":"15","cht":"LAScatalog processing engine (1/2)","sec":"Extract a single ROI"}},"clip_rectangle":{"ex":"clip_rectangle","book":null},"clip_roi":{"ex":"clip_roi","book":{"url":"https://r-lidar.github.io/lidRbook/io.html#sec-copc","ch":"2","cht":"Reading, Querying & Validating","sec":"Reading COPC and Remote COPC Files"}},"clip_polygon":{"ex":"clip_polygon","book":null},"clip_transect":{"ex":"clip_transect","book":{"url":"https://r-lidar.github.io/lidRbook/view.html#sec-plot-crossection","ch":"3","cht":"Plotting","sec":"2D Rendering with ggplot"}},"las[1:100]":{"ex":"las1100","book":null},"Extract":{"ex":"las1100","book":null},"add_attribute":{"ex":"add_attribute","book":{"url":"https://r-lidar.github.io/lidRbook/point_metrics.html#sec-pba-applications-roof","ch":"14","cht":"Derived metrics at point level","sec":"Roof segmentation"}},"add_lasattribute":{"ex":"add_attribute","book":null},"merge_spatial":{"ex":"merge_spatial","book":{"url":"https://r-lidar.github.io/lidRbook/engine2.html","ch":"16","cht":"LAScatalog processing engine (2/2)","sec":""}},"classify_poi":{"ex":"classify_poi","book":null},"decimate_points":{"ex":"decimate_points","book":null},"homogenize":{"ex":"decimate_points","book":null},"random":{"ex":"decimate_points","book":null},"highest":{"ex":"highest","book":null},"lowest":{"ex":"highest","book":null},"random_per_voxel":{"ex":"random_per_voxel","book":null},"barycenter_per_voxel":{"ex":"random_per_voxel","book":null},"voxelize_points":{"ex":"voxelize_points","book":{"url":"https://r-lidar.github.io/lidRbook/view.html#voxel-rendering","ch":"3","cht":"Plotting","sec":"Voxel rendering"}},"smooth_height":{"ex":"smooth_height","book":null},"retrieve_pulses":{"ex":"retrieve_pulses","book":{"url":"https://r-lidar.github.io/lidRbook/outbox.html#sec-outbox-distance-returns","ch":"18","cht":"Thinking outside the box","sec":"Distance between returns"}},"las_rescale":{"ex":"las_rescale","book":null},"las_update":{"ex":"las_rescale","book":null},"plot":{"ex":"plot","book":{"url":"https://r-lidar.github.io/lidRbook/view.html#sec-plot-3d","ch":"3","cht":"Plotting","sec":"Basic 3D rendering"}},"add_dtm3d":{"ex":"add_dtm3d","book":{"url":"https://r-lidar.github.io/lidRbook/view.html#sec-plot-overlay","ch":"3","cht":"Plotting","sec":"Overlays"}},"add_treetops3d":{"ex":"add_treetops3d","book":{"url":"https://r-lidar.github.io/lidRbook/view.html#sec-plot-overlay","ch":"3","cht":"Plotting","sec":"Overlays"}},"plot_dtm3d":{"ex":"plot_dtm3d","book":{"url":"https://r-lidar.github.io/lidRbook/dtm.html#sec-tin","ch":"5","cht":"Digital terrain model","sec":"Triangular irregular network"}},"height.colors":{"ex":"heightcolors","book":{"url":"https://r-lidar.github.io/lidRbook/view.html#sec-plot-crossection","ch":"3","cht":"Plotting","sec":"2D Rendering with ggplot"}},"forest.colors":{"ex":"heightcolors","book":null},"pastel.colors":{"ex":"heightcolors","book":{"url":"https://r-lidar.github.io/lidRbook/itd.html#sec-its-chm","ch":"8","cht":"Individual tree detection and segmentation","sec":"Segmentation of the CHM"}},"random.colors":{"ex":"heightcolors","book":null},"classify_noise":{"ex":"classify_noise","book":{"url":"https://r-lidar.github.io/lidRbook/spatialindex.html#sec-spatial-indexing-oveview","ch":"19","cht":"Spatial indexing","sec":"Overview"}},"sor":{"ex":"classify_noise","book":{"url":"https://r-lidar.github.io/lidRbook/spatialindex.html#sec-spatial-indexing-oveview","ch":"19","cht":"Spatial indexing","sec":"Overview"}},"ivf":{"ex":"ivf","book":null},"remove_noise":{"ex":"remove_noise","book":null},"classify_ground":{"ex":"classify_ground","book":{"url":"https://r-lidar.github.io/lidRbook/gnd.html","ch":"4","cht":"Ground Classification","sec":""}},"ptd":{"ex":"classify_ground","book":{"url":"https://r-lidar.github.io/lidRbook/gnd.html#sec-ptd","ch":"4","cht":"Ground Classification","sec":"Progressive TIN Densification"}},"csf":{"ex":"csf","book":{"url":"https://r-lidar.github.io/lidRbook/gnd.html#sec-csf","ch":"4","cht":"Ground Classification","sec":"Cloth Simulation Function"}},"pmf":{"ex":"pmf","book":{"url":"https://r-lidar.github.io/lidRbook/gnd.html#sec-pmf","ch":"4","cht":"Ground Classification","sec":"Progressive Morphological Filter"}},"mcc":{"ex":"mcc","book":{"url":"https://r-lidar.github.io/lidRbook/gnd.html#sec-mcc","ch":"4","cht":"Ground Classification","sec":"Multiscale Curvature Classification"}},"rasterize_terrain":{"ex":"rasterize_terrain","book":{"url":"https://r-lidar.github.io/lidRbook/dtm.html#sec-tin","ch":"5","cht":"Digital terrain model","sec":"Triangular irregular network"}},"tin":{"ex":"rasterize_terrain","book":{"url":"https://r-lidar.github.io/lidRbook/dtm.html#sec-tin","ch":"5","cht":"Digital terrain model","sec":"Triangular irregular network"}},"knnidw":{"ex":"knnidw","book":{"url":"https://r-lidar.github.io/lidRbook/dtm.html#sec-idw","ch":"5","cht":"Digital terrain model","sec":"Invert distance weighting"}},"kriging":{"ex":"kriging","book":{"url":"https://r-lidar.github.io/lidRbook/dtm.html#sec-kriging","ch":"5","cht":"Digital terrain model","sec":"Kriging"}},"rasterize_density":{"ex":"rasterize_density","book":null},"normalize_height":{"ex":"normalize_height","book":{"url":"https://r-lidar.github.io/lidRbook/normalization.html#sec-norm-point-cloud","ch":"6","cht":"Height normalization","sec":"Point cloud normalization"}},"unnormalize_height":{"ex":"unnormalize_height","book":{"url":"https://r-lidar.github.io/lidRbook/normalization.html#sec-norm-reverse","ch":"6","cht":"Height normalization","sec":"Reversing normalization"}},"height_above_ground":{"ex":"height_above_ground","book":null},"track_sensor":{"ex":"track_sensor","book":{"url":"https://r-lidar.github.io/lidRbook/plugins.html","ch":"20","cht":"lidR plugin system","sec":""}},"Roussel2020":{"ex":"track_sensor","book":null},"Gatziolis2019":{"ex":"Gatziolis2019","book":{"url":"https://r-lidar.github.io/lidRbook/plugins.html","ch":"20","cht":"lidR plugin system","sec":""}},"normalize_intensity":{"ex":"normalize_intensity","book":null},"range_correction":{"ex":"normalize_intensity","book":null},"rasterize_canopy":{"ex":"rasterize_canopy","book":{"url":"https://r-lidar.github.io/lidRbook/dsm.html#sec-p2r","ch":"7","cht":"Digital Surface Model and Canopy Height model","sec":"Point-to-raster"}},"p2r":{"ex":"rasterize_canopy","book":{"url":"https://r-lidar.github.io/lidRbook/dsm.html#sec-p2r","ch":"7","cht":"Digital Surface Model and Canopy Height model","sec":"Point-to-raster"}},"dsmtin":{"ex":"dsmtin","book":{"url":"https://r-lidar.github.io/lidRbook/dsm.html#sec-chm-tin","ch":"7","cht":"Digital Surface Model and Canopy Height model","sec":"Triangulation"}},"pitfree":{"ex":"pitfree","book":{"url":"https://r-lidar.github.io/lidRbook/dsm.html#sec-pitfree","ch":"7","cht":"Digital Surface Model and Canopy Height model","sec":"Pit-free algorithm"}},"spikefree":{"ex":"spikefree","book":{"url":"https://r-lidar.github.io/lidRbook/dsm.html#sec-spikefree","ch":"7","cht":"Digital Surface Model and Canopy Height model","sec":"Spike-free algorithm"}},"dsm_spikefree":{"ex":"spikefree","book":null},"lspikefree":{"ex":"lspikefree","book":null},"pitfill_stonge2008":{"ex":"pitfill_stonge2008","book":{"url":"https://r-lidar.github.io/lidRbook/dsm.html#using-st-onge-2008-method","ch":"7","cht":"Digital Surface Model and Canopy Height model","sec":"Using St-Onge 2008 method"}},"locate_trees":{"ex":"locate_trees","book":{"url":"https://r-lidar.github.io/lidRbook/itd.html#sec-itd","ch":"8","cht":"Individual tree detection and segmentation","sec":"Individual Tree Detection (ITD)"}},"lmf":{"ex":"locate_trees","book":{"url":"https://r-lidar.github.io/lidRbook/itd.html#sec-itd","ch":"8","cht":"Individual tree detection and segmentation","sec":"Individual Tree Detection (ITD)"}},"manual":{"ex":"manual","book":null},"segment_trees":{"ex":"segment_trees","book":{"url":"https://r-lidar.github.io/lidRbook/itd.html#sec-its","ch":"8","cht":"Individual tree detection and segmentation","sec":"Individual Tree Segmentation (ITS)"}},"dalponte2016":{"ex":"segment_trees","book":{"url":"https://r-lidar.github.io/lidRbook/itd.html#sec-its","ch":"8","cht":"Individual tree detection and segmentation","sec":"Individual Tree Segmentation (ITS)"}},"li2012":{"ex":"li2012","book":{"url":"https://r-lidar.github.io/lidRbook/itd.html#sec-its-comparaison","ch":"8","cht":"Individual tree detection and segmentation","sec":"Comparaison of tree segmentations"}},"silva2016":{"ex":"silva2016","book":{"url":"https://r-lidar.github.io/lidRbook/plugins.html","ch":"20","cht":"lidR plugin system","sec":""}},"watershed":{"ex":"watershed","book":{"url":"https://r-lidar.github.io/lidRbook/engine.html#sec-engine-its","ch":"15","cht":"LAScatalog processing engine (1/2)","sec":"Individual Tree Segmentation"}},"crown_metrics":{"ex":"crown_metrics","book":{"url":"https://r-lidar.github.io/lidRbook/tree_metrics.html#sec-tba-overview","ch":"12","cht":"Derived metrics at the tree level","sec":"Overview"}},".stdtreemetrics":{"ex":"crown_metrics","book":{"url":"https://r-lidar.github.io/lidRbook/itd.html#sec-its-cloud","ch":"8","cht":"Individual tree detection and segmentation","sec":"Segmentation of the point-cloud"}},"cloud_metrics":{"ex":"cloud_metrics","book":{"url":"https://r-lidar.github.io/lidRbook/cloud_metrics.html#sec-cba-overview","ch":"10","cht":"Derived metrics at the cloud level","sec":"Overview"}},"pixel_metrics":{"ex":"pixel_metrics","book":{"url":"https://r-lidar.github.io/lidRbook/grid_metrics.html#sec-aba-overview","ch":"11","cht":"Derived metrics at the pixel level","sec":"Overview"}},".stdmetrics":{"ex":"stdmetrics","book":{"url":"https://r-lidar.github.io/lidRbook/grid_metrics.html#sec-aba-overview","ch":"11","cht":"Derived metrics at the pixel level","sec":"Overview"}},"plot_metrics":{"ex":"plot_metrics","book":{"url":"https://r-lidar.github.io/lidRbook/modelling.html#sec-modeling-build-data","ch":"17","cht":"The Area-Based Approach (ABA) to forest modelling","sec":"ABA database building"}},"hexagon_metrics":{"ex":"hexagon_metrics","book":{"url":"https://r-lidar.github.io/lidRbook/metrics.html","ch":"9","cht":"Derived metrics","sec":""}},"polygon_metrics":{"ex":"polygon_metrics","book":{"url":"https://r-lidar.github.io/lidRbook/metrics.html","ch":"9","cht":"Derived metrics","sec":""}},"voxel_metrics":{"ex":"voxel_metrics","book":{"url":"https://r-lidar.github.io/lidRbook/voxel_metrics.html#sec-vba-overview","ch":"13","cht":"Derived metrics at the voxel level","sec":"Overview"}},"point_metrics":{"ex":"point_metrics","book":{"url":"https://r-lidar.github.io/lidRbook/point_metrics.html#sec-pba-overview","ch":"14","cht":"Derived metrics at point level","sec":"Overview"}},"point_eigenvalues":{"ex":"point_eigenvalues","book":null},"template_metrics":{"ex":"template_metrics","book":null},"rumple_index":{"ex":"rumple_index","book":{"url":"https://r-lidar.github.io/lidRbook/outbox.html#sec-outbox-rumple-index","ch":"18","cht":"Thinking outside the box","sec":"Rumple index"}},"readLAScatalog":{"ex":"readLAScatalog","book":{"url":"https://r-lidar.github.io/lidRbook/engine.html#sec-engine-lascatalog","ch":"15","cht":"LAScatalog processing engine (1/2)","sec":"Read a collection of files"}},"opt_chunk_size":{"ex":"opt_chunk_size","book":{"url":"https://r-lidar.github.io/lidRbook/engine.html#sec-engine-options-chunk-size","ch":"15","cht":"LAScatalog processing engine (1/2)","sec":"Modify the chunk size"}},"opt_chunk_buffer":{"ex":"opt_chunk_size","book":{"url":"https://r-lidar.github.io/lidRbook/engine.html#sec-engine-options-chunk-buffer","ch":"15","cht":"LAScatalog processing engine (1/2)","sec":"Modifying buffers"}},"opt_chunk_alignment":{"ex":"opt_chunk_size","book":{"url":"https://r-lidar.github.io/lidRbook/engine.html#sec-engine-summary-sheet","ch":"15","cht":"LAScatalog processing engine (1/2)","sec":"Summary of available options"}},"opt_output_files":{"ex":"opt_output_files","book":{"url":"https://r-lidar.github.io/lidRbook/engine.html#sec-engine-options-ondisk","ch":"15","cht":"LAScatalog processing engine (1/2)","sec":"Multiple extractions on disk"}},"opt_select":{"ex":"opt_output_files","book":{"url":"https://r-lidar.github.io/lidRbook/engine.html#sec-engine-aba","ch":"15","cht":"LAScatalog processing engine (1/2)","sec":"Area Based Approach"}},"opt_filter":{"ex":"opt_output_files","book":{"url":"https://r-lidar.github.io/lidRbook/engine.html#sec-engine-aba","ch":"15","cht":"LAScatalog processing engine (1/2)","sec":"Area Based Approach"}},"opt_independent_files":{"ex":"opt_independent_files","book":{"url":"https://r-lidar.github.io/lidRbook/engine.html#sec-engine-independent-files","ch":"15","cht":"LAScatalog processing engine (1/2)","sec":"The case of ground inventories"}},"opt_merge":{"ex":"opt_independent_files","book":{"url":"https://r-lidar.github.io/lidRbook/engine.html#sec-engine-independent-files","ch":"15","cht":"LAScatalog processing engine (1/2)","sec":"The case of ground inventories"}},"set_lidr_threads":{"ex":"set_lidr_threads","book":null},"catalog_retile":{"ex":"catalog_retile","book":{"url":"https://r-lidar.github.io/lidRbook/engine.html#sec-engine-retile","ch":"15","cht":"LAScatalog processing engine (1/2)","sec":"Retile a catalog"}},"catalog_intersect":{"ex":"catalog_intersect","book":null},"catalog_select":{"ex":"catalog_intersect","book":null},"catalog_map":{"ex":"catalog_map","book":{"url":"https://r-lidar.github.io/lidRbook/engine2.html#sec-engine-user-function-extended","ch":"16","cht":"LAScatalog processing engine (2/2)","sec":"Create an intermediate function for catalog_apply()"}},"catalog_apply":{"ex":"catalog_apply","book":{"url":"https://r-lidar.github.io/lidRbook/engine2.html#sec-engine-catalog-apply","ch":"16","cht":"LAScatalog processing engine (2/2)","sec":"catalog_apply()"}},"plugins":{"ex":"plugins","book":{"url":"https://r-lidar.github.io/lidRbook/plugins.html#sec-plugin-creation","ch":"20","cht":"lidR plugin system","sec":"Creation of the mba algorithm"}},"segment_shapes":{"ex":"segment_shapes","book":{"url":"https://r-lidar.github.io/lidRbook/point_metrics.html#sec-pba-applications-roof","ch":"14","cht":"Derived metrics at point level","sec":"Roof segmentation"}},"shp_plane":{"ex":"segment_shapes","book":{"url":"https://r-lidar.github.io/lidRbook/point_metrics.html#sec-pba-applications-roof","ch":"14","cht":"Derived metrics at point level","sec":"Roof segmentation"}},"segment_snags":{"ex":"segment_snags","book":null},"wing2015":{"ex":"segment_snags","book":null},"knn":{"ex":"knn","book":null},"knn_distance":{"ex":"knn_distance","book":null},"connected_components":{"ex":"connected_components","book":null},"fit_circle":{"ex":"fit_circle","book":null},"st_concave_hull":{"ex":"st_concave_hull","book":null},"catalog_boundaries":{"ex":"catalog_boundaries","book":null},"interpret_waveform":{"ex":"interpret_waveform","book":null},"plugin_gnd, plugin_dsm, plugin_itd, plugin_its, plugin_decimate, plugin_shape":{"ex":"plugins","book":{"url":"https://r-lidar.github.io/lidRbook/plugins.html#sec-plugin-creation","ch":"20","cht":"lidR plugin system","sec":"Creation of the mba algorithm"}},"gnd_mcc":{"ex":"mcc","book":{"url":"https://r-lidar.github.io/lidRbook/gnd.html#sec-mcc","ch":"4","cht":"Ground Classification","sec":"Multiscale Curvature Classification"}}}}</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function scene(seed,x0,x1,o){
+  o=o||{};const r=rng(seed),g=x=>34+16*Math.sin(x/150)+7*Math.sin(x/47+1.3);
+  const gnd=[],veg=[],trees=[];
+  for(let x=x0;x<x1;x+=(o.gs||3.2)+r()*1.6)gnd.push({x,z:g(x)+(r()-.5)*.7});
+  let id=0;
+  for(let x=x0+5+r()*8;x<x1-3;x+=(o.sp||22)+r()*(o.sv||24)){
+    const h=10+r()*30,R=2.4+h*.14,hc=h*(.3+r()*.15),con=r()<.6;id++;
+    trees.push({x,h,id});
+    const n=Math.round((o.d||1)*(12+h*1.4));
+    for(let k=0;k<n;k++){
+      let dx,z;
+      if(con){const u=Math.pow(r(),.75);z=h-(h-hc)*u;dx=(2*r()-1)*R*(h-z)/(h-hc)}
+      else{const t=r()*Math.PI*2,q=Math.pow(r(),.35),b=(h-hc)/2;dx=Math.cos(t)*q*R*1.15;z=hc+b+Math.sin(t)*q*b}
+      if(k===0){dx=0;z=h}
+      veg.push({x:x+dx,zr:z,z:g(x)+z,id})
+    }
+    for(let k=0;k<3;k++){const z=1+r()*hc*.8;veg.push({x:x+(r()-.5)*1.5,zr:z,z:g(x)+z,id})}
+  }
+  return{g,gnd,veg:veg.filter(p=>p.x>=x0&&p.x<=x1),trees:trees.filter(t=>t.x>=x0&&t.x<=x1)}
+}
+const ramp=[[61,107,255],[0,238,238],[255,255,0],[255,0,0]];
+function hcol(t){t=Math.max(0,Math.min(1,t))*3;const i=Math.min(2,Math.floor(t)),f=t-i;return'rgb('+ramp[i].map((v,j)=>Math.round(v+(ramp[i+1][j]-v)*f)).join()+')'}
+const past=['#f4a6a6','#a6d8f4','#c9f4a6','#f4e1a6','#d1a6f4','#a6f4e0','#f4c2a6','#b8c4ff'];
+const dot=(x,y,r,f,op)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${f}"${op!=null?` opacity="${op}"`:''}/>`;
+function steps(pts,cell,x0,x1,X,Y,val){let d='';for(let c=x0;c<x1;c+=cell){const p=pts.filter(q=>q.x>=c&&q.x<c+cell);if(!p.length)continue;const v=val(p);d+=(d?'L':'M')+X(c).toFixed(1)+' '+Y(v).toFixed(1)+'H'+X(Math.min(c+cell,x1)).toFixed(1)}return d}
+
+/* Hero */
+{
+  const S=scene(42,0,400,{gs:1.3,sp:7,sv:8,d:1.2}),K=2.5,Y=z=>285-z*2.55,YN=z=>285-(22+z)*2.55,st=x=>Math.min(4,Math.floor(x/80));
+  let o='';
+  for(const s of[200,400,600,800])o+=`<line x1="${s}" x2="${s}" y1="10" y2="294" stroke="#fff" stroke-opacity=".25" stroke-dasharray="4 5"/>`;
+  for(const p of S.gnd){const s=st(p.x);o+=dot(p.x*K,s>=3?YN(p.z-S.g(p.x)):Y(p.z),1.8,s===0?'#9aa5a0':'#d08a3c',s===4?.55:null)}
+  for(const p of S.veg){const s=st(p.x);o+=dot(p.x*K,s>=3?YN(p.zr):Y(p.z),1.7,s<3?'#9aa5a0':s===3?hcol(p.zr/40):past[p.id%8],s<2?.85:null)}
+  o+=`<path d="${steps(S.gnd,6,160,240,x=>x*K,Y,p=>p.reduce((a,q)=>a+q.z,0)/p.length)}" fill="none" stroke="#ffb75a" stroke-width="2.6"/>`;
+  o+=`<path d="${steps(S.veg.concat(S.gnd.map(p=>({x:p.x,zr:0}))),2.5,320,400,x=>x*K,YN,p=>Math.max(...p.map(q=>q.zr)))}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".9"/>`;
+  for(const t of S.trees)if(t.x>=320&&t.x<400){const x=t.x*K,y=YN(t.h)-9;o+=`<path d="M${(x-4).toFixed(1)} ${y.toFixed(1)}h8M${x.toFixed(1)} ${(y-4).toFixed(1)}v8" stroke="#fff" stroke-width="2"/>`}
+  $('#hero').innerHTML=o;
+}
+
+/* PTD */
+{
+  const S=scene(7,0,240,{gs:2.6,sp:18,sv:14}),all=S.gnd.map(p=>({...p,g:1})).concat(S.veg);
+  const zs=all.map(p=>p.z),zmin=Math.min(...zs),zmax=Math.max(...zs);
+  const X=x=>10+x*1.667,Y=z=>200-(z-zmin)/(zmax-zmin)*185;
+  let o='';
+  for(let c=40;c<240;c+=40)o+=`<line x1="${X(c)}" x2="${X(c)}" y1="6" y2="204" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 4"/>`;
+  const seeds=[];for(let c=0;c<240;c+=40){const p=all.filter(q=>q.x>=c&&q.x<c+40);if(p.length)seeds.push(p.reduce((a,q)=>q.z<a.z?q:a))}
+  for(const p of S.veg)o+=dot(X(p.x),Y(p.z),2.2,'currentColor',.4);
+  const gs=S.gnd.slice().sort((a,b)=>a.x-b.x);
+  o+=`<path d="M${gs.map(p=>X(p.x).toFixed(1)+' '+Y(p.z).toFixed(1)).join('L')}" fill="none" stroke="#8a4f1d" stroke-width="1.8"/>`;
+  for(const p of gs)o+=dot(X(p.x),Y(p.z),2.2,'#8a4f1d');
+  o+=`<path d="M${seeds.map(p=>X(p.x).toFixed(1)+' '+Y(p.z).toFixed(1)).join('L')}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+  for(const p of seeds)o+=`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.z).toFixed(1)}" r="5.5" fill="#8a4f1d" stroke="#fff" stroke-width="1.5"/>`;
+  $('#ptd').innerHTML=o;
+}
+
+/* Laufzeiten */
+{
+  const D=[['Gebirge mit steilen Hängen',[['PTD',20],['CSF',156],['PMF',1800]]],['Scharfe Grate',[['PTD',15],['CSF',192],['PMF',840]]]];
+  $('#bars').innerHTML=D.map(([g,a])=>`<div class="g">${g}</div>`+a.map(([n,v])=>`<div class="bar"><span>${n}</span><i class="${n==='PTD'?'':'o'}" style="width:${Math.max(1,v/1800*100)}%"></i><span>${v} s</span></div>`).join('')).join('');
+}
+
+/* Interpolation */
+{
+  const t=x=>20+8*Math.sin(x/60)+5*Math.sin(x/23+1);
+  const xs=[6,28,47,66,88,111,133,155,174,292,314,337,360,382,398],r=rng(5);
+  const P=xs.map(x=>({x,z:t(x)+(r()-.5)*.8}));
+  const tin=x=>{if(x<=P[0].x)return P[0].z;for(let i=1;i<P.length;i++)if(x<=P[i].x){const a=P[i-1],b=P[i],f=(x-a.x)/(b.x-a.x);return a.z+f*(b.z-a.z)}return P[P.length-1].z};
+  const idw=x=>{const n=P.map(p=>({d:Math.abs(p.x-x),z:p.z})).sort((a,b)=>a.d-b.d).slice(0,4);if(n[0].d<1e-6)return n[0].z;let w=0,s=0;for(const q of n){const k=1/q.d**2;w+=k;s+=k*q.z}return s/w};
+  const m=P.reduce((a,p)=>a+p.z,0)/P.length,v=P.reduce((a,p)=>a+(p.z-m)**2,0)/P.length,l=38,K=(a,b)=>v*Math.exp(-((a-b)**2)/(2*l*l));
+  const n=P.length,A=P.map((p,i)=>P.map((q,j)=>K(p.x,q.x)+(i===j?v*.02:0)).concat([p.z-m]));
+  for(let i=0;i<n;i++){let mx=i;for(let k=i+1;k<n;k++)if(Math.abs(A[k][i])>Math.abs(A[mx][i]))mx=k;[A[i],A[mx]]=[A[mx],A[i]];for(let k=i+1;k<n;k++){const f=A[k][i]/A[i][i];for(let j=i;j<=n;j++)A[k][j]-=f*A[i][j]}}
+  const w=new Array(n);for(let i=n-1;i>=0;i--){let s=A[i][n];for(let j=i+1;j<n;j++)s-=A[i][j]*w[j];w[i]=s/A[i][i]}
+  const kr=x=>m+P.reduce((a,p,i)=>a+K(x,p.x)*w[i],0);
+  const X=x=>10+x,Y=z=>185-(z-5)*6;
+  const path=f=>{let d='';for(let x=0;x<=400;x+=2)d+=(d?'L':'M')+X(x)+' '+Y(f(x)).toFixed(1);return d};
+  let o=`<rect x="${X(180)}" y="4" width="${X(286)-X(180)}" height="192" fill="currentColor" opacity=".07"/>`;
+  o+=`<path d="${path(t)}" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="7" stroke-linecap="round"/>`;
+  o+=`<path d="${path(tin)}" fill="none" stroke="#9a6200" stroke-width="2.2"/>`;
+  o+=`<path d="${path(idw)}" fill="none" stroke="#0b7477" stroke-width="2.2" stroke-dasharray="6 4"/>`;
+  o+=`<path d="${path(kr)}" fill="none" stroke="#7048e8" stroke-width="2.6" stroke-dasharray="1.5 4.5" stroke-linecap="round"/>`;
+  for(const p of P)o+=dot(X(p.x),Y(p.z),3.6,'currentColor');
+  $('#interp').innerHTML=o;
+}
+
+/* Normalisierung */
+{
+  const S=scene(3,0,300,{d:.8}),X=x=>10+x*1.333;
+  const all=S.gnd.concat(S.veg),zs=all.map(p=>p.z),zmin=Math.min(...zs),zmax=Math.max(...zs),Y=z=>142-(z-zmin)/(zmax-zmin)*134;
+  let o='',d='';for(let x=0;x<=300;x+=3)d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(S.g(x)).toFixed(1);
+  for(const p of S.veg)o+=dot(X(p.x),Y(p.z),1.9,'currentColor',.45);
+  for(const p of S.gnd)o+=dot(X(p.x),Y(p.z),1.9,'#8a4f1d');
+  o+=`<path d="${d}" fill="none" stroke="#8a4f1d" stroke-width="1.6"/>`;
+  $('#nb').innerHTML=o;
+  const zr=Math.max(...S.veg.map(p=>p.zr)),Yn=z=>140-z/zr*132;o='';
+  o+=`<line x1="10" x2="410" y1="${Yn(0)}" y2="${Yn(0)}" stroke="#8a4f1d" stroke-width="1.6"/>`;
+  for(const p of S.veg)o+=dot(X(p.x),Yn(p.zr),1.9,hcol(p.zr/zr));
+  for(const p of S.gnd)o+=dot(X(p.x),Yn(p.z-S.g(p.x)),1.9,'#8a4f1d');
+  $('#na').innerHTML=o;
+}
+
+/* CHM p2r */
+{
+  const S=scene(5,0,80,{d:.75,sp:6,sv:6,gs:2.6}),pts=S.veg.concat(S.gnd.map(p=>({x:p.x,zr:0}))),X=x=>10+x*5;
+  const zr=Math.max(...pts.map(p=>p.zr)),Yn=z=>112-z/zr*104,res=.5;
+  const draw=(id,rad)=>{
+    let o='',na=0,d='',prev=false;
+    for(const p of pts)o+=dot(X(p.x),Yn(p.zr),1.7,'currentColor',.35);
+    for(let c=0;c<80-1e-9;c+=res){
+      const p=pts.filter(q=>q.x+rad>=c&&q.x-rad<c+res);
+      if(!p.length){na++;prev=false;o+=`<rect x="${X(c).toFixed(1)}" y="118" width="${(res*5-.8).toFixed(1)}" height="10" fill="#e03131"/>`;continue}
+      const v=Math.max(...p.map(q=>q.zr));d+=(prev?'L':'M')+X(c).toFixed(1)+' '+Yn(v).toFixed(1)+'H'+X(c+res).toFixed(1);prev=true;
+    }
+    o+=`<path d="${d}" fill="none" stroke="#23772f" stroke-width="2.4" stroke-linejoin="round"/>`;$(id).innerHTML=o;return na;
+  };
+  const a=draw('#c1',0),b=draw('#c2',.45),n=Math.round(80/res);
+  $('#ccap').textContent=`Rote Striche: leere Pixel (NA). Ohne Scheiben ${a} von ${n} Pixeln leer, mit Scheiben ${b}.`;
+}
+
+/* Baumspitzen */
+{
+  const S=scene(11,0,160,{d:.8,sp:7,sv:9}),X=x=>10+x*2.5,zr=Math.max(...S.veg.map(p=>p.zr)),Yn=z=>112-z/zr*100;
+  const lmf=ws=>S.veg.filter(p=>p.zr>2&&!S.veg.some(q=>q!==p&&Math.abs(q.x-p.x)<=ws/2&&q.zr>p.zr));
+  const draw=(id,ws)=>{
+    let o=`<line x1="10" x2="410" y1="${Yn(0)}" y2="${Yn(0)}" stroke="#8a4f1d" stroke-width="1.4"/>`;
+    for(const p of S.veg)o+=dot(X(p.x),Yn(p.zr),1.8,past[p.id%8]);
+    const T=lmf(ws);
+    for(const p of T){const x=X(p.x),y=Yn(p.zr)-5;o+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}l-4.5 -8h9z" fill="#1d5a2b" stroke="#fff" stroke-width=".8"/>`}
+    $(id).innerHTML=o;return T.length;
+  };
+  const nt=S.trees.length;
+  $('#t1c').textContent=`lmf(ws = 3): ${draw('#t1',3)} Spitzen gefunden, ${nt} Bäume vorhanden.`;
+  $('#t2c').textContent=`lmf(ws = 11): ${draw('#t2',11)} Spitzen gefunden, ${nt} Bäume vorhanden.`;
+}
+
+/* Fensterfunktion */
+{
+  const f=x=>x<2?3:x>20?5:2.6*(-(Math.exp(-.08*(x-2))-1))+3,X=h=>46+(h+5)*10.4,Y=w=>190-w*29;
+  let o='';
+  for(const w of[0,2,4,6])o+=`<line x1="46" x2="410" y1="${Y(w)}" y2="${Y(w)}" stroke="currentColor" stroke-opacity=".15"/><text x="38" y="${Y(w)+4.5}" text-anchor="end" font-size="15" fill="currentColor">${w}</text>`;
+  for(const h of[0,10,20,30])o+=`<text x="${X(h)}" y="208" text-anchor="middle" font-size="15" fill="currentColor">${h}</text>`;
+  o+=`<text x="410" y="182" text-anchor="end" font-size="15" fill="currentColor" opacity=".75">Höhe (m)</text><text x="52" y="16" font-size="15" fill="currentColor" opacity=".75">ws (m)</text>`;
+  let a='',b='';for(let h=-5;h<=30;h+=.5){const y1=Math.max(-.4,.1*h+3);a+=(a?'L':'M')+X(h).toFixed(1)+' '+Y(y1).toFixed(1);b+=(b?'L':'M')+X(h).toFixed(1)+' '+Y(f(h)).toFixed(1)}
+  o+=`<path d="${a}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="6 4"/><path d="${b}" fill="none" stroke="#1d5a2b" stroke-width="3"/>`;
+  $('#ws').innerHTML=o;
+}
+
+/* readLAS-Baukasten */
+{
+  const cols=[['X',''],['Y',''],['Z',''],['Intensity','i'],['ReturnNumber','r'],['NumberOfReturns','n'],['Classification','c']];
+  const rows=[[701.2,650.4,23.1,41,1,2,5],[701.2,650.4,0.02,88,2,2,2],[703.8,651.0,17.8,35,1,3,5],[703.8,651.0,9.4,52,2,3,4],[703.9,651.1,0.11,95,3,3,2],[705.0,648.7,-0.31,12,1,1,7]],fmt=(v,i)=>i<2?v.toFixed(1):v;
+  const S=['i','r','n','c'],F={'-keep_first':r=>r[4]===1,'-keep_last':r=>r[4]===r[5],'-keep_class 2':r=>r[6]===2,'-drop_z_below 0':r=>r[2]>=0};
+  const sel=new Set(['i','c']),fil=new Set(['-keep_first']);
+  const mk=(el,keys,set,label)=>{$(el).innerHTML=keys.map(k=>`<button class="chip" type="button" aria-pressed="${set.has(k)}" data-k="${k}">${label(k)}</button>`).join('');
+    $(el).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;set.has(k)?set.delete(k):set.add(k);b.setAttribute('aria-pressed',set.has(k));render()})};
+  mk('#selc',S,sel,k=>k+' · '+cols.find(c=>c[1]===k)[0]);
+  mk('#filc',Object.keys(F),fil,k=>k);
+  function render(){
+    const on=c=>!c[1]||sel.has(c[1]),keep=r=>[...fil].every(k=>F[k](r));
+    $('#lastab').innerHTML='<tr>'+cols.map(c=>`<th class="${on(c)?'':'off'}">${c[0]}</th>`).join('')+'</tr>'+rows.map(r=>`<tr class="${keep(r)?'keep':'drop'}">`+r.map((v,i)=>`<td class="${on(cols[i])?'':'off'}">${fmt(v,i)}</td>`).join('')+'</tr>').join('');
+    const s='xyz'+S.filter(k=>sel.has(k)).join(''),fs=[...fil].join(' ');
+    $('#lasout').textContent=`las <- readLAS("datei.laz",\n  select = "${s}"`+(fs?`,\n  filter = "${fs}")`:')');
+    const nk=rows.filter(keep).length,nc=cols.filter(on).length;
+    $('#lascap').textContent=`${nk} von ${rows.length} Punkten und ${nc} von ${cols.length} Attributen werden geladen. Beispieldaten, Koordinaten gekürzt.`;
+  }
+  render();
+}
+
+/* LAScatalog */
+{
+  let size=0,buf=30;const X=m=>20+m*.24,Y=m=>380-m*.24;
+  function draw(){
+    const s=size||500,n=Math.ceil(1500/s);let o='';
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++)o+=`<rect x="${X(i*500)}" y="${Y((j+1)*500)}" width="120" height="120" fill="currentColor" fill-opacity=".05" stroke="#868e96" stroke-width="1.5"/>`;
+    const hx=Math.floor(750/s),hy=Math.floor(750/s);
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+      const x0=i*s,x1=Math.min((i+1)*s,1500),y0=j*s,y1=Math.min((j+1)*s,1500),h=i===hx&&j===hy;
+      if(buf>0)o+=`<rect x="${X(x0-buf).toFixed(1)}" y="${Y(y1+buf).toFixed(1)}" width="${((x1-x0+2*buf)*.24).toFixed(1)}" height="${((y1-y0+2*buf)*.24).toFixed(1)}" fill="${h?'#2f9e44':'none'}" fill-opacity=".14" stroke="#2f9e44" stroke-width="${h?1.8:1}" stroke-dasharray="4 3" opacity="${h?1:.55}"/>`;
+      o+=`<rect x="${X(x0).toFixed(1)}" y="${Y(y1).toFixed(1)}" width="${((x1-x0)*.24).toFixed(1)}" height="${((y1-y0)*.24).toFixed(1)}" fill="${h?'#e03131':'none'}" fill-opacity=".16" stroke="#e03131" stroke-width="${h?2.4:1.3}"/>`;
+    }
+    $('#cat').innerHTML=o;
+    $('#catout').textContent=`opt_chunk_size(ctg) <- ${size}\nopt_chunk_buffer(ctg) <- ${buf}\n# ${n*n} Chunks, je bis ${s + 2*buf} × ${s + 2*buf} m geladen`;
+  }
+  $('#csz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;size=+b.dataset.v;for(const x of $('#csz').children)x.setAttribute('aria-pressed',x===b);draw()});
+  $('#cbf').addEventListener('input',e=>{buf=+e.target.value;$('#cbo').textContent=buf+' m';draw()});
+  draw();
+}
+
+}
+</script>
+<script src="../shared/cheatsheet.js"></script>
+</body>
+</html>

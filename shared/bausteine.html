@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bausteine für Cheatsheets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cheatsheet.css">
+<style>
+.bb{border-top:1px solid var(--line);padding:6px 0 14px}.bb:first-child{border-top:0}.bb>p{color:var(--mut);margin:0 0 8px}
+.demo{border:1px dashed var(--line);border-radius:10px;padding:12px 14px;margin-bottom:6px}
+.ico{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;list-style:none;padding:0;margin:0}
+.ico li{display:flex;align-items:center;gap:8px;font-size:14px}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in"><p class="meta"><a href="../index.html">← Alle Cheatsheets</a></p><h1>Bausteine</h1><p class="lead">Alle Bausteine aus <code>shared/cheatsheet.css</code> und <code>cheatsheet.js</code>, jeweils mit dem HTML zum Kopieren.</p></div></header>
+<main style="padding-top:24px">
+<section class="sec" id="k1" style="--c:#1d5a2b"><header><h2>Bausteine</h2></header><div style="padding:16px 22px 24px">
+<div class="bb"><h3>Funktionszeile</h3><p>Eine Zeile pro Funktion: Piktogramm, Code mit Link zur Referenz (öffnet das Beispielfenster, wenn ein Beispiel existiert), Beschreibung.</p><div class="demo"><div class="r"><svg class="i"><use href="#i-file"/></svg><div><code>las &lt;- <a href="https://example.org/referenz#readLAS">readLAS</a>("datei.laz")</code><p>Liest eine Datei. Kurz und konkret beschreiben.</p></div></div></div><pre class="cp">&lt;div class=&quot;r&quot;&gt;&lt;svg class=&quot;i&quot;&gt;&lt;use href=&quot;#i-file&quot;/&gt;&lt;/svg&gt;&lt;div&gt;&lt;code&gt;las &amp;lt;- &lt;a href=&quot;https://example.org/referenz#readLAS&quot;&gt;readLAS&lt;/a&gt;(&quot;datei.laz&quot;)&lt;/code&gt;&lt;p&gt;Liest eine Datei. Kurz und konkret beschreiben.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;</pre></div><div class="bb"><h3>Gruppenüberschrift und Etikett</h3><p>Für lange Kapitel: Zwischentitel mit Erklärung, Etikett vor der Beschreibung.</p><div class="demo"><h3 class="grp">1 Baumspitzen finden<small>Hauptfunktion locate_trees(), Algorithmus lmf()</small></h3>
+<div class="r" data-m="pc"><svg class="i"><use href="#i-top"/></svg><div><code>locate_trees(nlas, lmf(5))</code><p><span class="tag">Punktwolke</span>Beschreibung.</p></div></div></div><pre class="cp">&lt;h3 class=&quot;grp&quot;&gt;1 Baumspitzen finden&lt;small&gt;Hauptfunktion locate_trees(), Algorithmus lmf()&lt;/small&gt;&lt;/h3&gt;
+&lt;div class=&quot;r&quot; data-m=&quot;pc&quot;&gt;&lt;svg class=&quot;i&quot;&gt;&lt;use href=&quot;#i-top&quot;/&gt;&lt;/svg&gt;&lt;div&gt;&lt;code&gt;locate_trees(nlas, lmf(5))&lt;/code&gt;&lt;p&gt;&lt;span class=&quot;tag&quot;&gt;Punktwolke&lt;/span&gt;Beschreibung.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;</pre></div><div class="bb"><h3>Filter-Umschalter</h3><p>Blendet Elemente im selben Kapitel mit data-m aus. data-m=&quot;both&quot; bleibt immer, data-m=&quot;mix&quot; nur bei «Beides».</p><div class="demo"><div class="mode" data-filter>
+<b>Ich arbeite mit:</b>
+<div class="seg" role="group" aria-label="Datengrundlage wählen"><button type="button" aria-pressed="false" data-m="a" data-help="Nur Variante A.">A</button><button type="button" aria-pressed="false" data-m="b" data-help="Nur Variante B.">B</button><button type="button" aria-pressed="true" data-m="both" data-help="Alles.">Beides</button></div>
+<p class="mhelp"></p>
+</div>
+<p data-m="a">Nur bei A sichtbar.</p><p data-m="b">Nur bei B sichtbar.</p><p data-m="both">Immer sichtbar.</p></div><pre class="cp">&lt;div class=&quot;mode&quot; data-filter&gt;
+&lt;b&gt;Ich arbeite mit:&lt;/b&gt;
+&lt;div class=&quot;seg&quot; role=&quot;group&quot; aria-label=&quot;Datengrundlage wählen&quot;&gt;&lt;button type=&quot;button&quot; aria-pressed=&quot;false&quot; data-m=&quot;a&quot; data-help=&quot;Nur Variante A.&quot;&gt;A&lt;/button&gt;&lt;button type=&quot;button&quot; aria-pressed=&quot;false&quot; data-m=&quot;b&quot; data-help=&quot;Nur Variante B.&quot;&gt;B&lt;/button&gt;&lt;button type=&quot;button&quot; aria-pressed=&quot;true&quot; data-m=&quot;both&quot; data-help=&quot;Alles.&quot;&gt;Beides&lt;/button&gt;&lt;/div&gt;
+&lt;p class=&quot;mhelp&quot;&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;p data-m=&quot;a&quot;&gt;Nur bei A sichtbar.&lt;/p&gt;&lt;p data-m=&quot;b&quot;&gt;Nur bei B sichtbar.&lt;/p&gt;&lt;p data-m=&quot;both&quot;&gt;Immer sichtbar.&lt;/p&gt;</pre></div><div class="bb"><h3>Aufbau eines Aufrufs</h3><p>Zeigt ohne Text, wie Hauptfunktion, Daten, Algorithmus und Parameter zusammenhängen.</p><div class="demo"><div class="mach" role="img" aria-label="Daten gehen in die Hauptfunktion, darin der Algorithmus mit Parameter, heraus kommt das Ergebnis">
+<div class="mc md"><code>nlas</code><span>Daten</span></div>
+<div class="arw" aria-hidden="true"></div>
+<div class="mc mf"><code>locate_trees()</code><span>Hauptfunktion</span>
+<div class="mc ma"><code>lmf()</code><span>Algorithmus</span><div class="mc mp"><code>ws = 5</code><span>Parameter</span></div></div>
+</div>
+<div class="arw" aria-hidden="true"></div>
+<div class="mc mr"><code>ttops</code><span>Ergebnis</span></div>
+</div>
+<div class="anat" role="img" aria-label="Derselbe Aufbau als Code">
+<div class="ap ar"><code>ttops &lt;-</code><span>Ergebnis</span></div>
+<div class="ap af"><code>locate_trees(</code><span>Hauptfunktion</span></div>
+<div class="ap ad"><code>nlas</code><span>Daten</span></div>
+<div class="ap"><code>,</code><span></span></div>
+<div class="ap aa"><code>lmf(</code><span>Algorithmus</span></div>
+<div class="ap apa"><code>ws = 5</code><span>Parameter</span></div>
+<div class="ap aa"><code>)</code><span></span></div>
+<div class="ap af"><code>)</code><span></span></div>
+</div></div><pre class="cp">&lt;div class=&quot;mach&quot; role=&quot;img&quot; aria-label=&quot;Daten gehen in die Hauptfunktion, darin der Algorithmus mit Parameter, heraus kommt das Ergebnis&quot;&gt;
+&lt;div class=&quot;mc md&quot;&gt;&lt;code&gt;nlas&lt;/code&gt;&lt;span&gt;Daten&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;arw&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;mc mf&quot;&gt;&lt;code&gt;locate_trees()&lt;/code&gt;&lt;span&gt;Hauptfunktion&lt;/span&gt;
+&lt;div class=&quot;mc ma&quot;&gt;&lt;code&gt;lmf()&lt;/code&gt;&lt;span&gt;Algorithmus&lt;/span&gt;&lt;div class=&quot;mc mp&quot;&gt;&lt;code&gt;ws = 5&lt;/code&gt;&lt;span&gt;Parameter&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;arw&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;mc mr&quot;&gt;&lt;code&gt;ttops&lt;/code&gt;&lt;span&gt;Ergebnis&lt;/span&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;anat&quot; role=&quot;img&quot; aria-label=&quot;Derselbe Aufbau als Code&quot;&gt;
+&lt;div class=&quot;ap ar&quot;&gt;&lt;code&gt;ttops &amp;lt;-&lt;/code&gt;&lt;span&gt;Ergebnis&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;ap af&quot;&gt;&lt;code&gt;locate_trees(&lt;/code&gt;&lt;span&gt;Hauptfunktion&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;ap ad&quot;&gt;&lt;code&gt;nlas&lt;/code&gt;&lt;span&gt;Daten&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;ap&quot;&gt;&lt;code&gt;,&lt;/code&gt;&lt;span&gt;&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;ap aa&quot;&gt;&lt;code&gt;lmf(&lt;/code&gt;&lt;span&gt;Algorithmus&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;ap apa&quot;&gt;&lt;code&gt;ws = 5&lt;/code&gt;&lt;span&gt;Parameter&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;ap aa&quot;&gt;&lt;code&gt;)&lt;/code&gt;&lt;span&gt;&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;ap af&quot;&gt;&lt;code&gt;)&lt;/code&gt;&lt;span&gt;&lt;/span&gt;&lt;/div&gt;
+&lt;/div&gt;</pre></div><div class="bb"><h3>Ablauf in Schritten</h3><p>Ein Weg pro Variante, jeder Schritt mit Code und Ergebnis.</p><div class="demo"><div class="lanes"><div class="lane"><h4>Weg A: nur Punktwolke</h4><ol class="stp">
+<li><b>1 Spitzen finden</b><code>ttops &lt;- locate_trees(nlas, lmf(5))</code><span class="o">ttops: sf-Punkte</span></li>
+<li><b>2 Kronen</b><code>segment_trees(nlas, li2012())</code><span class="o">nlas mit treeID</span><span class="alt">Zusatzhinweis</span></li>
+</ol></div></div></div><pre class="cp">&lt;div class=&quot;lanes&quot;&gt;&lt;div class=&quot;lane&quot;&gt;&lt;h4&gt;Weg A: nur Punktwolke&lt;/h4&gt;&lt;ol class=&quot;stp&quot;&gt;
+&lt;li&gt;&lt;b&gt;1 Spitzen finden&lt;/b&gt;&lt;code&gt;ttops &amp;lt;- locate_trees(nlas, lmf(5))&lt;/code&gt;&lt;span class=&quot;o&quot;&gt;ttops: sf-Punkte&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;2 Kronen&lt;/b&gt;&lt;code&gt;segment_trees(nlas, li2012())&lt;/code&gt;&lt;span class=&quot;o&quot;&gt;nlas mit treeID&lt;/span&gt;&lt;span class=&quot;alt&quot;&gt;Zusatzhinweis&lt;/span&gt;&lt;/li&gt;
+&lt;/ol&gt;&lt;/div&gt;&lt;/div&gt;</pre></div><div class="bb"><h3>Fluss</h3><p>Kurze Abfolge ohne Code-Details.</p><div class="demo"><ol class="flow"><li><b>1 Daten</b>lesen</li><li><b>2 Modell</b><code>lm()</code></li><li><b>3 Karte</b><code>predict()</code></li></ol></div><pre class="cp">&lt;ol class=&quot;flow&quot;&gt;&lt;li&gt;&lt;b&gt;1 Daten&lt;/b&gt;lesen&lt;/li&gt;&lt;li&gt;&lt;b&gt;2 Modell&lt;/b&gt;&lt;code&gt;lm()&lt;/code&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;3 Karte&lt;/b&gt;&lt;code&gt;predict()&lt;/code&gt;&lt;/li&gt;&lt;/ol&gt;</pre></div><div class="bb"><h3>Ebenen-Kacheln</h3><p>Kleine Bildkacheln mit Link, z.B. für Auswertungsebenen.</p><div class="demo"><div class="lv" style="padding:0"><a href="https://example.org/referenz#aggregate"><svg viewBox="0 0 80 60"><rect x="2" y="2" width="76" height="56" rx="8" fill="none" style="stroke:var(--c)" stroke-width="2.5"/></svg><code>cloud_metrics()</code><span>ganze Wolke → Liste</span></a></div></div><pre class="cp">&lt;div class=&quot;lv&quot; style=&quot;padding:0&quot;&gt;&lt;a href=&quot;https://example.org/referenz#aggregate&quot;&gt;&lt;svg viewBox=&quot;0 0 80 60&quot;&gt;&lt;rect x=&quot;2&quot; y=&quot;2&quot; width=&quot;76&quot; height=&quot;56&quot; rx=&quot;8&quot; fill=&quot;none&quot; style=&quot;stroke:var(--c)&quot; stroke-width=&quot;2.5&quot;/&gt;&lt;/svg&gt;&lt;code&gt;cloud_metrics()&lt;/code&gt;&lt;span&gt;ganze Wolke → Liste&lt;/span&gt;&lt;/a&gt;&lt;/div&gt;</pre></div><div class="bb"><h3>Tipp</h3><p>Hinweis mit Kapitelfarbe.</p><div class="demo"><div class="tip"><b>Ränder:</b> Mit Puffer rechnen.</div></div><pre class="cp">&lt;div class=&quot;tip&quot;&gt;&lt;b&gt;Ränder:&lt;/b&gt; Mit Puffer rechnen.&lt;/div&gt;</pre></div><div class="bb"><h3>Tabelle</h3><p>Mit class=&quot;stack&quot; wird sie auf dem Handy zu Karten mit Spaltennamen.</p><div class="demo"><table class="stack"><thead><tr><th>Methode</th><th>Tempo</th><th>Ränder</th></tr></thead><tbody><tr><td><code>tin()</code></td><td>sehr schnell</td><td>schwach</td></tr><tr><td><code>kriging()</code></td><td>langsam</td><td>beste</td></tr></tbody></table></div><pre class="cp">&lt;table class=&quot;stack&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Methode&lt;/th&gt;&lt;th&gt;Tempo&lt;/th&gt;&lt;th&gt;Ränder&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;&lt;code&gt;tin()&lt;/code&gt;&lt;/td&gt;&lt;td&gt;sehr schnell&lt;/td&gt;&lt;td&gt;schwach&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;code&gt;kriging()&lt;/code&gt;&lt;/td&gt;&lt;td&gt;langsam&lt;/td&gt;&lt;td&gt;beste&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;</pre></div><div class="bb"><h3>Code mit Kopier-Knopf</h3><p>Jedes &lt;pre class=&quot;cp&quot;&gt; bekommt automatisch einen Kopier-Knopf.</p><div class="demo"><pre class="cp">x &lt;- 1:10
+summary(x)</pre></div><pre class="cp">&lt;pre class=&quot;cp&quot;&gt;x &amp;lt;- 1:10
+summary(x)&lt;/pre&gt;</pre></div><div class="bb"><h3>Balken</h3><p>Einfache Werte als Balken (Breite in Prozent).</p><div class="demo"><div class="bars"><div class="g">Testszene</div><div class="bar"><span>PTD</span><i style="width:10%"></i><span>20 s</span></div><div class="bar"><span>PMF</span><i class="o" style="width:100%"></i><span>1800 s</span></div></div></div><pre class="cp">&lt;div class=&quot;bars&quot;&gt;&lt;div class=&quot;g&quot;&gt;Testszene&lt;/div&gt;&lt;div class=&quot;bar&quot;&gt;&lt;span&gt;PTD&lt;/span&gt;&lt;i style=&quot;width:10%&quot;&gt;&lt;/i&gt;&lt;span&gt;20 s&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;bar&quot;&gt;&lt;span&gt;PMF&lt;/span&gt;&lt;i class=&quot;o&quot; style=&quot;width:100%&quot;&gt;&lt;/i&gt;&lt;span&gt;1800 s&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;</pre></div><div class="bb"><h3>Legende</h3><p>Unter Grafiken; Linienart zusätzlich zur Farbe.</p><div class="demo"><div class="lg"><span><i class="sw" style="background:var(--c)"></i>Linie A</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 10px)"></i>Linie B</span></div></div><pre class="cp">&lt;div class=&quot;lg&quot;&gt;&lt;span&gt;&lt;i class=&quot;sw&quot; style=&quot;background:var(--c)&quot;&gt;&lt;/i&gt;Linie A&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;sw&quot; style=&quot;background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 10px)&quot;&gt;&lt;/i&gt;Linie B&lt;/span&gt;&lt;/div&gt;</pre></div><div class="bb"><h3>Knöpfe, Chips, Regler, Platzhalter</h3><p>Bedienelemente für kleine interaktive Grafiken.</p><div class="demo"><div class="seg"><button type="button" aria-pressed="true">0</button><button type="button" aria-pressed="false">250</button></div>
+<div class="chips"><button class="chip" type="button" aria-pressed="true">i · Intensity</button><button class="chip" type="button" aria-pressed="false">c · Classification</button></div>
+<label class="rng">Puffer: <input type="range" min="0" max="60" value="30"><output>30 m</output></label>
+<div class="tok"><code>{XLEFT}</code><code>{YBOTTOM}</code></div>
+<ul class="keys"><li><kbd>r</kbd><kbd>g</kbd><kbd>b</kbd>RGB</li></ul></div><pre class="cp">&lt;div class=&quot;seg&quot;&gt;&lt;button type=&quot;button&quot; aria-pressed=&quot;true&quot;&gt;0&lt;/button&gt;&lt;button type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;250&lt;/button&gt;&lt;/div&gt;
+&lt;div class=&quot;chips&quot;&gt;&lt;button class=&quot;chip&quot; type=&quot;button&quot; aria-pressed=&quot;true&quot;&gt;i · Intensity&lt;/button&gt;&lt;button class=&quot;chip&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot;&gt;c · Classification&lt;/button&gt;&lt;/div&gt;
+&lt;label class=&quot;rng&quot;&gt;Puffer: &lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;60&quot; value=&quot;30&quot;&gt;&lt;output&gt;30 m&lt;/output&gt;&lt;/label&gt;
+&lt;div class=&quot;tok&quot;&gt;&lt;code&gt;{XLEFT}&lt;/code&gt;&lt;code&gt;{YBOTTOM}&lt;/code&gt;&lt;/div&gt;
+&lt;ul class=&quot;keys&quot;&gt;&lt;li&gt;&lt;kbd&gt;r&lt;/kbd&gt;&lt;kbd&gt;g&lt;/kbd&gt;&lt;kbd&gt;b&lt;/kbd&gt;RGB&lt;/li&gt;&lt;/ul&gt;</pre></div>
+</div></section>
+<section class="sec" id="k2" style="--c:#1d5fd0"><header><h2>Piktogramme</h2></header><div style="padding:16px 22px 24px">
+<p>Verwendung: <code>&lt;svg class="i"&gt;&lt;use href="#i-file"/&gt;&lt;/svg&gt;</code>. Die Akzentfarbe kommt von der Kapitelfarbe <code>--c</code>. Neue Piktogramme in <code>cheatsheet.js</code> (24 × 24) ergänzen.</p>
+<ul class="ico"><li><svg class="i"><use href="#i-file"/></svg><code>i-file</code></li><li><svg class="i"><use href="#i-cols"/></svg><code>i-cols</code></li><li><svg class="i"><use href="#i-rows"/></svg><code>i-rows</code></li><li><svg class="i"><use href="#i-info"/></svg><code>i-info</code></li><li><svg class="i"><use href="#i-check"/></svg><code>i-check</code></li><li><svg class="i"><use href="#i-save"/></svg><code>i-save</code></li><li><svg class="i"><use href="#i-globe"/></svg><code>i-globe</code></li><li><svg class="i"><use href="#i-clipc"/></svg><code>i-clipc</code></li><li><svg class="i"><use href="#i-clipr"/></svg><code>i-clipr</code></li><li><svg class="i"><use href="#i-trans"/></svg><code>i-trans</code></li><li><svg class="i"><use href="#i-add"/></svg><code>i-add</code></li><li><svg class="i"><use href="#i-thin"/></svg><code>i-thin</code></li><li><svg class="i"><use href="#i-echo"/></svg><code>i-echo</code></li><li><svg class="i"><use href="#i-cube"/></svg><code>i-cube</code></li><li><svg class="i"><use href="#i-pal"/></svg><code>i-pal</code></li><li><svg class="i"><use href="#i-gnd"/></svg><code>i-gnd</code></li><li><svg class="i"><use href="#i-noise"/></svg><code>i-noise</code></li><li><svg class="i"><use href="#i-tin"/></svg><code>i-tin</code></li><li><svg class="i"><use href="#i-idw"/></svg><code>i-idw</code></li><li><svg class="i"><use href="#i-norm"/></svg><code>i-norm</code></li><li><svg class="i"><use href="#i-chm"/></svg><code>i-chm</code></li><li><svg class="i"><use href="#i-top"/></svg><code>i-top</code></li><li><svg class="i"><use href="#i-seg"/></svg><code>i-seg</code></li><li><svg class="i"><use href="#i-grid"/></svg><code>i-grid</code></li><li><svg class="i"><use href="#i-hex"/></svg><code>i-hex</code></li><li><svg class="i"><use href="#i-sum"/></svg><code>i-sum</code></li><li><svg class="i"><use href="#i-plot"/></svg><code>i-plot</code></li><li><svg class="i"><use href="#i-knn"/></svg><code>i-knn</code></li><li><svg class="i"><use href="#i-tiles"/></svg><code>i-tiles</code></li><li><svg class="i"><use href="#i-par"/></svg><code>i-par</code></li><li><svg class="i"><use href="#i-fun"/></svg><code>i-fun</code></li><li><svg class="i"><use href="#i-plane"/></svg><code>i-plane</code></li><li><svg class="i"><use href="#i-model"/></svg><code>i-model</code></li><li><svg class="i"><use href="#i-hill"/></svg><code>i-hill</code></li><li><svg class="i"><use href="#i-index"/></svg><code>i-index</code></li></ul>
+</div></section>
+</main>
+<script src="cheatsheet.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{LEAD}}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/cheatsheet.css">
+<style>
+/* VOICE: sachliche Nachschlage-Referenz, gut lesbar bei Leseschwäche
+   IDEA: gedrucktes tidyverse-Cheatsheet: farbiges Kapitelband, Piktogramm vor jeder Funktion
+   PICTURE: {{PICTURE}}
+   COLOUR and TYPE: dunkles Kopfband, je Kapitel eine satte Farbe; Atkinson Hyperlegible Next + Mono
+   LAYOUT: Titel, breites Ablauf-Bild, Navigation mit Suche, Kapitelkarten: Funktionen links, Grafik rechts */
+/* Eigene Regeln nur für dieses Cheatsheet hier. Gemeinsames gehört nach ../shared/cheatsheet.css */
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="in">
+<p class="meta"><a href="../index.html">← Alle Cheatsheets</a></p>
+<h1>{{TITLE}}</h1>
+<p class="lead">{{LEAD}}</p>
+<p class="meta">Grundlage: <a href="{{BOOK}}">{{BOOKNAME}}</a> und <a href="{{REFHOME}}">Referenz {{PACKAGE}}</a>. Stand {{MONTH}}.</p>
+<div class="pipe"><div class="w">
+<!-- Ablauf-Bild: ein SVG, das vom Skript gezeichnet wird (siehe lidR/index.html, Abschnitt Hero) -->
+<svg id="hero" viewBox="0 0 1000 220" role="img" aria-label="Ablauf in drei Schritten"></svg>
+<ol class="steps">
+<li><a href="#k1"><b>1</b><code>schritt_eins()</code><span>Was hier passiert</span></a></li>
+<li><a href="#k2"><b>2</b><code>schritt_zwei()</code><span>Was hier passiert</span></a></li>
+<li><a href="#k3"><b>3</b><code>schritt_drei()</code><span>Was hier passiert</span></a></li>
+</ol>
+</div></div>
+</div>
+</header>
+
+<nav class="nav" aria-label="Kapitel">
+<div class="in">
+<div class="scroll"><a href="#k1">Kapitel 1</a><a href="#notes">Hinweise</a><a href="#src">Quellen</a></div>
+<div class="srch" role="search"><label for="q" class="vh">Seite durchsuchen</label><input id="q" type="search" placeholder="Suchen" autocomplete="off" title="Enter: nächster Treffer, Shift+Enter: vorheriger, Esc: löschen, Taste / springt hierher"><button type="button" class="qb" id="qprev" aria-label="Vorheriger Treffer" disabled>↑</button><button type="button" class="qb" id="qnext" aria-label="Nächster Treffer" disabled>↓</button><span id="hits" aria-live="polite"></span></div>
+</div>
+</nav>
+
+<main>
+<!-- Ein Kapitel. Farbe mit --c. Bausteine (Filter, Aufbau-Schema, Abläufe, Ebenen): ../shared/bausteine.html -->
+<section class="sec" id="k1" style="--c:{{COLOR}}">
+<header><h2>Kapitel 1</h2><a href="{{BOOK}}">Buch: Kapitel ↗</a></header>
+<div class="body">
+<div>
+<!-- Eine Zeile pro Funktion: Piktogramm (#i-…), Code mit Link zur Referenz, kurze Beschreibung -->
+<div class="r"><svg class="i"><use href="#i-file"/></svg><div><code>x &lt;- <a href="{{REF}}funktion">funktion</a>(daten, option = 1)</code><p>Was die Funktion macht, in einem oder zwei Sätzen.</p></div></div>
+</div>
+<div>
+<figure class="fig">
+<h3 style="margin-top:6px">Grafik zum Kapitel</h3>
+<svg id="f1" viewBox="0 0 420 200" role="img" aria-label="Beschreibung der Grafik"></svg>
+<figcaption>Was die Grafik zeigt.</figcaption>
+</figure>
+<div class="tip"><b>Tipp:</b> Wichtiger Hinweis aus dem Buch.</div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="notes" style="--c:#b42318">
+<header><h2>Buch und aktuelles Paket: Unterschiede</h2></header>
+<div class="body" style="grid-template-columns:minmax(0,1fr)"><div>
+<table class="stack"><thead><tr><th>Im Buch</th><th>Aktuell</th><th>Beleg</th></tr></thead><tbody>
+<tr><td></td><td></td><td></td></tr>
+</tbody></table>
+</div></div>
+</section>
+
+<section class="sec" id="src" style="--c:#343a40">
+<header><h2>Quellen</h2></header>
+<ol class="src">
+<li>{{BOOKNAME}}. <a class="lk" href="{{BOOK}}">{{BOOK}}</a></li>
+<li>Referenz {{PACKAGE}}. <a class="lk" href="{{REFHOME}}">{{REFHOME}}</a></li>
+</ol>
+</section>
+<p class="foot">Lizenz des Quellmaterials beachten und hier nennen.</p>
+</main>
+
+<!-- Wird von tools/build_data.py gefüllt -->
+<script type="application/json" id="fndata">{}</script>
+<script>
+{
+/* Grafiken nur für dieses Cheatsheet (Ablauf-Bild, Kapitelgrafiken) */
+}
+</script>
+<script src="../shared/cheatsheet.js"></script>
+</body>
+</html>

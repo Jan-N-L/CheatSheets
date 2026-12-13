@@ -1,0 +1,533 @@
+{
+"readLAS": {
+"url": "https://r-lidar.github.io/lidRbook/io.html#sec-read",
+"ch": "2",
+"cht": "Reading, Querying & Validating",
+"sec": "Reading LiDAR data using readLAS"
+},
+"readALS": null,
+"readTLS": null,
+"index": {
+"url": "https://r-lidar.github.io/lidRbook/spatialindex.html#sec-spi-ALS-strategy",
+"ch": "19",
+"cht": "Spatial indexing",
+"sec": "ALS strategies"
+},
+"readMSLAS": {
+"url": "https://r-lidar.github.io/lidRbook/point_metrics.html#sec-pba-applications-coloring",
+"ch": "14",
+"cht": "Derived metrics at point level",
+"sec": "Multi-spectral coloring"
+},
+"readLASheader": null,
+"las_check": {
+"url": "https://r-lidar.github.io/lidRbook/io.html#sec-asprs-compliance",
+"ch": "2",
+"cht": "Reading, Querying & Validating",
+"sec": "Validating LiDAR Data"
+},
+"print": {
+"url": "https://r-lidar.github.io/lidRbook/io.html#sec-read",
+"ch": "2",
+"cht": "Reading, Querying & Validating",
+"sec": "Reading LiDAR data using readLAS"
+},
+"summary": {
+"url": "https://r-lidar.github.io/lidRbook/io.html#sec-read",
+"ch": "2",
+"cht": "Reading, Querying & Validating",
+"sec": "Reading LiDAR data using readLAS"
+},
+"header": null,
+"payload": {
+"url": "https://r-lidar.github.io/lidRbook/view.html#sec-plot-crossection",
+"ch": "3",
+"cht": "Plotting",
+"sec": "2D Rendering with ggplot"
+},
+"st_crs": null,
+"epsg": {
+"url": "https://r-lidar.github.io/lidRbook/modelling.html#sec-modeling-read-data",
+"ch": "17",
+"cht": "The Area-Based Approach (ABA) to forest modelling",
+"sec": "Read in data"
+},
+"npoints": null,
+"density": null,
+"st_area": null,
+"writeLAS": {
+"url": "https://r-lidar.github.io/lidRbook/engine2.html",
+"ch": "16",
+"cht": "LAScatalog processing engine (2/2)",
+"sec": ""
+},
+"filter_poi": {
+"url": "https://r-lidar.github.io/lidRbook/io.html#sec-filter",
+"ch": "2",
+"cht": "Reading, Querying & Validating",
+"sec": "Parameter filter"
+},
+"filter_first": {
+"url": "https://r-lidar.github.io/lidRbook/outbox.html#sec-outbox-distance-returns",
+"ch": "18",
+"cht": "Thinking outside the box",
+"sec": "Distance between returns"
+},
+"filter_ground": {
+"url": "https://r-lidar.github.io/lidRbook/gnd.html#sec-csf",
+"ch": "4",
+"cht": "Ground Classification",
+"sec": "Cloth Simulation Function"
+},
+"filter_duplicates": null,
+"clip_circle": {
+"url": "https://r-lidar.github.io/lidRbook/engine.html#sec-engine-clip-single",
+"ch": "15",
+"cht": "LAScatalog processing engine (1/2)",
+"sec": "Extract a single ROI"
+},
+"clip_rectangle": null,
+"clip_roi": {
+"url": "https://r-lidar.github.io/lidRbook/io.html#sec-copc",
+"ch": "2",
+"cht": "Reading, Querying & Validating",
+"sec": "Reading COPC and Remote COPC Files"
+},
+"clip_polygon": null,
+"clip_transect": {
+"url": "https://r-lidar.github.io/lidRbook/view.html#sec-plot-crossection",
+"ch": "3",
+"cht": "Plotting",
+"sec": "2D Rendering with ggplot"
+},
+"las": null,
+"Extract": null,
+"add_attribute": {
+"url": "https://r-lidar.github.io/lidRbook/point_metrics.html#sec-pba-applications-roof",
+"ch": "14",
+"cht": "Derived metrics at point level",
+"sec": "Roof segmentation"
+},
+"add_lasattribute": null,
+"merge_spatial": {
+"url": "https://r-lidar.github.io/lidRbook/engine2.html",
+"ch": "16",
+"cht": "LAScatalog processing engine (2/2)",
+"sec": ""
+},
+"classify_poi": null,
+"decimate_points": null,
+"homogenize": null,
+"random": null,
+"highest": null,
+"lowest": null,
+"random_per_voxel": null,
+"barycenter_per_voxel": null,
+"voxelize_points": {
+"url": "https://r-lidar.github.io/lidRbook/view.html#voxel-rendering",
+"ch": "3",
+"cht": "Plotting",
+"sec": "Voxel rendering"
+},
+"smooth_height": null,
+"retrieve_pulses": {
+"url": "https://r-lidar.github.io/lidRbook/outbox.html#sec-outbox-distance-returns",
+"ch": "18",
+"cht": "Thinking outside the box",
+"sec": "Distance between returns"
+},
+"las_rescale": null,
+"las_update": null,
+"plot": {
+"url": "https://r-lidar.github.io/lidRbook/view.html#sec-plot-3d",
+"ch": "3",
+"cht": "Plotting",
+"sec": "Basic 3D rendering"
+},
+"add_dtm3d": {
+"url": "https://r-lidar.github.io/lidRbook/view.html#sec-plot-overlay",
+"ch": "3",
+"cht": "Plotting",
+"sec": "Overlays"
+},
+"add_treetops3d": {
+"url": "https://r-lidar.github.io/lidRbook/view.html#sec-plot-overlay",
+"ch": "3",
+"cht": "Plotting",
+"sec": "Overlays"
+},
+"plot_dtm3d": {
+"url": "https://r-lidar.github.io/lidRbook/dtm.html#sec-tin",
+"ch": "5",
+"cht": "Digital terrain model",
+"sec": "Triangular irregular network"
+},
+"height.colors": {
+"url": "https://r-lidar.github.io/lidRbook/view.html#sec-plot-crossection",
+"ch": "3",
+"cht": "Plotting",
+"sec": "2D Rendering with ggplot"
+},
+"forest.colors": null,
+"pastel.colors": {
+"url": "https://r-lidar.github.io/lidRbook/itd.html#sec-its-chm",
+"ch": "8",
+"cht": "Individual tree detection and segmentation",
+"sec": "Segmentation of the CHM"
+},
+"random.colors": null,
+"classify_noise": {
+"url": "https://r-lidar.github.io/lidRbook/spatialindex.html#sec-spatial-indexing-oveview",
+"ch": "19",
+"cht": "Spatial indexing",
+"sec": "Overview"
+},
+"sor": {
+"url": "https://r-lidar.github.io/lidRbook/spatialindex.html#sec-spatial-indexing-oveview",
+"ch": "19",
+"cht": "Spatial indexing",
+"sec": "Overview"
+},
+"ivf": null,
+"remove_noise": null,
+"classify_ground": {
+"url": "https://r-lidar.github.io/lidRbook/gnd.html",
+"ch": "4",
+"cht": "Ground Classification",
+"sec": ""
+},
+"ptd": {
+"url": "https://r-lidar.github.io/lidRbook/gnd.html#sec-ptd",
+"ch": "4",
+"cht": "Ground Classification",
+"sec": "Progressive TIN Densification"
+},
+"csf": {
+"url": "https://r-lidar.github.io/lidRbook/gnd.html#sec-csf",
+"ch": "4",
+"cht": "Ground Classification",
+"sec": "Cloth Simulation Function"
+},
+"pmf": {
+"url": "https://r-lidar.github.io/lidRbook/gnd.html#sec-pmf",
+"ch": "4",
+"cht": "Ground Classification",
+"sec": "Progressive Morphological Filter"
+},
+"mcc": {
+"url": "https://r-lidar.github.io/lidRbook/gnd.html#sec-mcc",
+"ch": "4",
+"cht": "Ground Classification",
+"sec": "Multiscale Curvature Classification"
+},
+"rasterize_terrain": {
+"url": "https://r-lidar.github.io/lidRbook/dtm.html#sec-tin",
+"ch": "5",
+"cht": "Digital terrain model",
+"sec": "Triangular irregular network"
+},
+"tin": {
+"url": "https://r-lidar.github.io/lidRbook/dtm.html#sec-tin",
+"ch": "5",
+"cht": "Digital terrain model",
+"sec": "Triangular irregular network"
+},
+"knnidw": {
+"url": "https://r-lidar.github.io/lidRbook/dtm.html#sec-idw",
+"ch": "5",
+"cht": "Digital terrain model",
+"sec": "Invert distance weighting"
+},
+"kriging": {
+"url": "https://r-lidar.github.io/lidRbook/dtm.html#sec-kriging",
+"ch": "5",
+"cht": "Digital terrain model",
+"sec": "Kriging"
+},
+"rasterize_density": null,
+"normalize_height": {
+"url": "https://r-lidar.github.io/lidRbook/normalization.html#sec-norm-point-cloud",
+"ch": "6",
+"cht": "Height normalization",
+"sec": "Point cloud normalization"
+},
+"unnormalize_height": {
+"url": "https://r-lidar.github.io/lidRbook/normalization.html#sec-norm-reverse",
+"ch": "6",
+"cht": "Height normalization",
+"sec": "Reversing normalization"
+},
+"height_above_ground": null,
+"track_sensor": {
+"url": "https://r-lidar.github.io/lidRbook/plugins.html",
+"ch": "20",
+"cht": "lidR plugin system",
+"sec": ""
+},
+"Roussel2020": null,
+"Gatziolis2019": {
+"url": "https://r-lidar.github.io/lidRbook/plugins.html",
+"ch": "20",
+"cht": "lidR plugin system",
+"sec": ""
+},
+"normalize_intensity": null,
+"range_correction": null,
+"rasterize_canopy": {
+"url": "https://r-lidar.github.io/lidRbook/dsm.html#sec-p2r",
+"ch": "7",
+"cht": "Digital Surface Model and Canopy Height model",
+"sec": "Point-to-raster"
+},
+"p2r": {
+"url": "https://r-lidar.github.io/lidRbook/dsm.html#sec-p2r",
+"ch": "7",
+"cht": "Digital Surface Model and Canopy Height model",
+"sec": "Point-to-raster"
+},
+"dsmtin": {
+"url": "https://r-lidar.github.io/lidRbook/dsm.html#sec-chm-tin",
+"ch": "7",
+"cht": "Digital Surface Model and Canopy Height model",
+"sec": "Triangulation"
+},
+"pitfree": {
+"url": "https://r-lidar.github.io/lidRbook/dsm.html#sec-pitfree",
+"ch": "7",
+"cht": "Digital Surface Model and Canopy Height model",
+"sec": "Pit-free algorithm"
+},
+"spikefree": {
+"url": "https://r-lidar.github.io/lidRbook/dsm.html#sec-spikefree",
+"ch": "7",
+"cht": "Digital Surface Model and Canopy Height model",
+"sec": "Spike-free algorithm"
+},
+"dsm_spikefree": null,
+"lspikefree": null,
+"pitfill_stonge2008": {
+"url": "https://r-lidar.github.io/lidRbook/dsm.html#using-st-onge-2008-method",
+"ch": "7",
+"cht": "Digital Surface Model and Canopy Height model",
+"sec": "Using St-Onge 2008 method"
+},
+"locate_trees": {
+"url": "https://r-lidar.github.io/lidRbook/itd.html",
+"ch": "8",
+"cht": "Individual tree detection and segmentation",
+"sec": ""
+},
+"lmf": {
+"url": "https://r-lidar.github.io/lidRbook/itd.html#sec-itd",
+"ch": "8",
+"cht": "Individual tree detection and segmentation",
+"sec": "Individual Tree Detection (ITD)"
+},
+"manual": null,
+"segment_trees": {
+"url": "https://r-lidar.github.io/lidRbook/itd.html",
+"ch": "8",
+"cht": "Individual tree detection and segmentation",
+"sec": ""
+},
+"dalponte2016": {
+"url": "https://r-lidar.github.io/lidRbook/itd.html#sec-its",
+"ch": "8",
+"cht": "Individual tree detection and segmentation",
+"sec": "Individual Tree Segmentation (ITS)"
+},
+"li2012": {
+"url": "https://r-lidar.github.io/lidRbook/itd.html#sec-its-comparaison",
+"ch": "8",
+"cht": "Individual tree detection and segmentation",
+"sec": "Comparaison of tree segmentations"
+},
+"silva2016": {
+"url": "https://r-lidar.github.io/lidRbook/plugins.html",
+"ch": "20",
+"cht": "lidR plugin system",
+"sec": ""
+},
+"watershed": {
+"url": "https://r-lidar.github.io/lidRbook/engine.html#sec-engine-its",
+"ch": "15",
+"cht": "LAScatalog processing engine (1/2)",
+"sec": "Individual Tree Segmentation"
+},
+"crown_metrics": {
+"url": "https://r-lidar.github.io/lidRbook/tree_metrics.html#sec-tba-overview",
+"ch": "12",
+"cht": "Derived metrics at the tree level",
+"sec": "Overview"
+},
+".stdtreemetrics": {
+"url": "https://r-lidar.github.io/lidRbook/itd.html#sec-its-cloud",
+"ch": "8",
+"cht": "Individual tree detection and segmentation",
+"sec": "Segmentation of the point-cloud"
+},
+"cloud_metrics": {
+"url": "https://r-lidar.github.io/lidRbook/cloud_metrics.html#sec-cba-overview",
+"ch": "10",
+"cht": "Derived metrics at the cloud level",
+"sec": "Overview"
+},
+"pixel_metrics": {
+"url": "https://r-lidar.github.io/lidRbook/grid_metrics.html#sec-aba-overview",
+"ch": "11",
+"cht": "Derived metrics at the pixel level",
+"sec": "Overview"
+},
+".stdmetrics": {
+"url": "https://r-lidar.github.io/lidRbook/grid_metrics.html#sec-aba-overview",
+"ch": "11",
+"cht": "Derived metrics at the pixel level",
+"sec": "Overview"
+},
+"plot_metrics": {
+"url": "https://r-lidar.github.io/lidRbook/modelling.html#sec-modeling-build-data",
+"ch": "17",
+"cht": "The Area-Based Approach (ABA) to forest modelling",
+"sec": "ABA database building"
+},
+"hexagon_metrics": {
+"url": "https://r-lidar.github.io/lidRbook/metrics.html",
+"ch": "9",
+"cht": "Derived metrics",
+"sec": ""
+},
+"polygon_metrics": {
+"url": "https://r-lidar.github.io/lidRbook/metrics.html",
+"ch": "9",
+"cht": "Derived metrics",
+"sec": ""
+},
+"voxel_metrics": {
+"url": "https://r-lidar.github.io/lidRbook/voxel_metrics.html#sec-vba-overview",
+"ch": "13",
+"cht": "Derived metrics at the voxel level",
+"sec": "Overview"
+},
+"point_metrics": {
+"url": "https://r-lidar.github.io/lidRbook/point_metrics.html#sec-pba-overview",
+"ch": "14",
+"cht": "Derived metrics at point level",
+"sec": "Overview"
+},
+"point_eigenvalues": null,
+"template_metrics": null,
+"rumple_index": {
+"url": "https://r-lidar.github.io/lidRbook/outbox.html#sec-outbox-rumple-index",
+"ch": "18",
+"cht": "Thinking outside the box",
+"sec": "Rumple index"
+},
+"readLAScatalog": {
+"url": "https://r-lidar.github.io/lidRbook/engine.html#sec-engine-lascatalog",
+"ch": "15",
+"cht": "LAScatalog processing engine (1/2)",
+"sec": "Read a collection of files"
+},
+"opt_chunk_size": {
+"url": "https://r-lidar.github.io/lidRbook/engine.html#sec-engine-options-chunk-size",
+"ch": "15",
+"cht": "LAScatalog processing engine (1/2)",
+"sec": "Modify the chunk size"
+},
+"opt_chunk_buffer": {
+"url": "https://r-lidar.github.io/lidRbook/engine.html#sec-engine-options-chunk-buffer",
+"ch": "15",
+"cht": "LAScatalog processing engine (1/2)",
+"sec": "Modifying buffers"
+},
+"opt_chunk_alignment": {
+"url": "https://r-lidar.github.io/lidRbook/engine.html#sec-engine-summary-sheet",
+"ch": "15",
+"cht": "LAScatalog processing engine (1/2)",
+"sec": "Summary of available options"
+},
+"opt_output_files": {
+"url": "https://r-lidar.github.io/lidRbook/engine.html#sec-engine-options-ondisk",
+"ch": "15",
+"cht": "LAScatalog processing engine (1/2)",
+"sec": "Multiple extractions on disk"
+},
+"opt_select": {
+"url": "https://r-lidar.github.io/lidRbook/engine.html#sec-engine-aba",
+"ch": "15",
+"cht": "LAScatalog processing engine (1/2)",
+"sec": "Area Based Approach"
+},
+"opt_filter": {
+"url": "https://r-lidar.github.io/lidRbook/engine.html#sec-engine-aba",
+"ch": "15",
+"cht": "LAScatalog processing engine (1/2)",
+"sec": "Area Based Approach"
+},
+"opt_independent_files": {
+"url": "https://r-lidar.github.io/lidRbook/engine.html#sec-engine-independent-files",
+"ch": "15",
+"cht": "LAScatalog processing engine (1/2)",
+"sec": "The case of ground inventories"
+},
+"opt_merge": {
+"url": "https://r-lidar.github.io/lidRbook/engine.html#sec-engine-independent-files",
+"ch": "15",
+"cht": "LAScatalog processing engine (1/2)",
+"sec": "The case of ground inventories"
+},
+"set_lidr_threads": null,
+"catalog_retile": {
+"url": "https://r-lidar.github.io/lidRbook/engine.html#sec-engine-retile",
+"ch": "15",
+"cht": "LAScatalog processing engine (1/2)",
+"sec": "Retile a catalog"
+},
+"catalog_intersect": null,
+"catalog_select": null,
+"catalog_map": {
+"url": "https://r-lidar.github.io/lidRbook/engine2.html#sec-engine-user-function-extended",
+"ch": "16",
+"cht": "LAScatalog processing engine (2/2)",
+"sec": "Create an intermediate function for catalog_apply()"
+},
+"catalog_apply": {
+"url": "https://r-lidar.github.io/lidRbook/engine2.html#sec-engine-catalog-apply",
+"ch": "16",
+"cht": "LAScatalog processing engine (2/2)",
+"sec": "catalog_apply()"
+},
+"plugins": null,
+"segment_shapes": {
+"url": "https://r-lidar.github.io/lidRbook/point_metrics.html#sec-pba-applications-roof",
+"ch": "14",
+"cht": "Derived metrics at point level",
+"sec": "Roof segmentation"
+},
+"shp_plane": {
+"url": "https://r-lidar.github.io/lidRbook/point_metrics.html#sec-pba-applications-roof",
+"ch": "14",
+"cht": "Derived metrics at point level",
+"sec": "Roof segmentation"
+},
+"segment_snags": null,
+"wing2015": null,
+"knn": {
+"url": "https://r-lidar.github.io/lidRbook/spatialindex.html#sec-spatial-indexing-cpp-api",
+"ch": "19",
+"cht": "Spatial indexing",
+"sec": "C++ API"
+},
+"knn_distance": null,
+"connected_components": null,
+"fit_circle": null,
+"st_concave_hull": null,
+"catalog_boundaries": null,
+"interpret_waveform": null,
+"plugin_dtm": {
+"url": "https://r-lidar.github.io/lidRbook/plugins.html#sec-plugin-creation",
+"ch": "20",
+"cht": "lidR plugin system",
+"sec": "Creation of the mba algorithm"
+}
+}

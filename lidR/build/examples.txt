@@ -1,0 +1,696 @@
+### readLAS
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f, select = "xyzic", filter = "-keep_first")
+las
+names(las)
+
+### readALS, readTLS, index
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readALS(f)        # luftgestützt
+sensor(las, h = TRUE)
+index(las, h = TRUE)
+index(las) <- "octree"   # Index von Hand wählen
+index(las, h = TRUE)
+
+### readMSLAS
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+# Demo: dieselbe Datei dreimal als Kanal 1, 2, 3
+ms <- readMSLAS(f, f, f, filter = "-keep_first")
+table(ms$ScannerChannel)
+
+### readLASheader
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+hdr <- readLASheader(f)
+hdr
+
+### las_check
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f)
+las_check(las)
+
+### print, summary
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+print(las)
+
+### header, payload
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f, select = "xyzi")
+hdr <- header(las)
+hdr[["X scale factor"]]
+head(payload(las), 3)
+
+### st_crs, epsg
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+st_crs(las)$Name
+epsg(las)
+
+### npoints, density, st_area
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+npoints(las)
+st_area(las)       # m²
+density(las)       # Punkte pro m²
+
+### writeLAS
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f, filter = "-keep_first")
+out <- tempfile(fileext = ".laz")
+writeLAS(las, out)
+round(file.size(out) / 1e6, 2)   # MB
+npoints(readLAS(out))
+
+### filter_poi
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+veg <- filter_poi(las, Classification == 1L, Z > 2)
+c(alle = npoints(las), vegetation = npoints(veg))
+
+### filter_first
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+table(las$ReturnNumber)
+c(alle    = npoints(las),
+  erste   = npoints(filter_first(las)),
+  letzte  = npoints(filter_last(las)),
+  einzeln = npoints(filter_single(las)))
+
+### filter_ground
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+gnd <- filter_ground(las)
+unique(gnd$Classification)
+npoints(gnd)
+
+### filter_duplicates
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+dup <- rbind(las, las[1:50])      # 50 Punkte doppelt
+c(vorher = npoints(dup), nachher = npoints(filter_duplicates(dup)))
+
+### clip_circle
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+plot1 <- clip_circle(las, xcenter = 684880, ycenter = 5017890, radius = 15)
+npoints(plot1)
+with(payload(plot1), plot(X, Y, asp = 1, pch = 20, cex = 0.4,
+     col = ifelse(Classification == 2, "tan4", "darkgreen")))
+
+### clip_rectangle
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+sub <- clip_rectangle(las, 684850, 5017850, 684900, 5017900)
+sf::st_bbox(sub)
+npoints(sub)
+
+### clip_roi
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+plots <- sf::st_read(system.file("extdata", "efi_plot.shp", package = "lidR"), quiet = TRUE)
+rois <- clip_roi(las, plots, radius = 11.28)
+length(rois)
+sapply(rois, npoints)
+
+### clip_polygon
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+tri <- clip_polygon(las, xpoly = c(684820, 684940, 684880, 684820),
+                         ypoly = c(5017800, 5017800, 5017950, 5017800))
+npoints(tri)
+plot(Y ~ X, data = payload(tri), asp = 1, pch = 20, cex = 0.3)
+
+### clip_transect
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f)
+p1 <- c(273457, 5274357)
+p2 <- c(273542, 5274542)
+tr <- clip_transect(las, p1, p2, width = 4, xz = TRUE)
+with(payload(tr), plot(X, Z, asp = 1, pch = 20, cex = 0.5,
+     col = ifelse(Classification == 2, "tan4", "darkgreen")))
+
+### las[1:100], Extract
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+las$Z[1:5]                    # ein Attribut
+sub <- las[1:100]             # Punkte nach Index
+npoints(sub)
+head(las@data[, .(X, Y, Z)], 3)   # data.table-Syntax
+
+### add_attribute, add_lasattribute
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+las <- add_attribute(las, las$Z > 10, "hoch")              # nur in R
+las <- add_lasattribute(las, las$Intensity / 2, "ihalf", "halbe Intensitaet")
+out <- tempfile(fileext = ".las")
+writeLAS(las, out)
+tail(names(readLAS(out)), 2)   # "hoch" fehlt, "ihalf" ist dabei
+
+### merge_spatial
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+lakes <- sf::st_read(system.file("extdata", "lake_polygons_UTM17.shp", package = "lidR"), quiet = TRUE)
+las <- merge_spatial(las, lakes, "im_see")
+table(las$im_see)
+
+### classify_poi
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+lakes <- sf::st_read(system.file("extdata", "lake_polygons_UTM17.shp", package = "lidR"), quiet = TRUE)
+las <- classify_poi(las, LASWATER, poi = ~Classification == 2, roi = lakes)
+table(las$Classification)
+
+### decimate_points, homogenize, random
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+density(las)
+thin1 <- decimate_points(las, random(density = 1))
+thin2 <- decimate_points(las, homogenize(density = 1, res = 5))
+c(random = density(thin1), homogenize = density(thin2))
+plot(rasterize_density(thin2, res = 5), main = "homogenize(): Punktdichte")
+
+### highest, lowest
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+top <- decimate_points(las, highest(res = 1))   # höchster Punkt pro m²
+bot <- decimate_points(las, lowest(res = 1))
+c(alle = npoints(las), highest = npoints(top), lowest = npoints(bot))
+
+### random_per_voxel, barycenter_per_voxel
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+v1 <- decimate_points(las, random_per_voxel(res = 1, n = 1))
+v2 <- decimate_points(las, barycenter_per_voxel(res = 1))
+c(alle = npoints(las), random = npoints(v1), barycenter = npoints(v2))
+
+### voxelize_points
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+vox <- voxelize_points(las, res = 2)
+c(punkte = npoints(las), voxel = npoints(vox))
+
+### smooth_height
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+s <- smooth_height(las, size = 2)
+summary(las$Z)
+summary(s$Z)
+
+### retrieve_pulses
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+las <- retrieve_pulses(las)
+head(las@data[, .(gpstime, ReturnNumber, pulseID)], 4)
+length(unique(las$pulseID))
+
+### las_rescale, las_update
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+header(las)[["X scale factor"]]
+las <- las_rescale(las, xscale = 0.001, yscale = 0.001, zscale = 0.001)
+header(las)[["X scale factor"]]
+las <- las_update(las)    # Header nach Änderungen aktualisieren
+
+### plot | 3d
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+plot(las, color = "Z", bg = "white", size = 3)
+
+### add_dtm3d | 3d
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f)
+dtm <- rasterize_terrain(las, res = 2, algorithm = tin())
+x <- plot(filter_poi(las, Classification != 2), bg = "white", size = 2)
+add_dtm3d(x, dtm)
+
+### add_treetops3d | 3d
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+ttops <- locate_trees(las, lmf(ws = 5))
+x <- plot(las, bg = "white", size = 2)
+add_treetops3d(x, ttops)
+
+### plot_dtm3d | 3d
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f)
+dtm <- rasterize_terrain(las, res = 1, algorithm = tin())
+plot_dtm3d(dtm, bg = "white")
+
+### height.colors, forest.colors, pastel.colors, random.colors
+height.colors(4)
+forest.colors(3)
+op <- par(mfrow = c(4, 1), mar = c(0.5, 7, 0.5, 0.5))
+for (p in c("height.colors", "forest.colors", "pastel.colors", "random.colors")) {
+  barplot(rep(1, 30), col = get(p)(30), border = NA, axes = FALSE, space = 0)
+  mtext(p, side = 2, las = 1, cex = 0.75)
+}
+par(op)
+
+### classify_noise, sor
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f)
+set.seed(1)   # Demo: 20 künstliche Ausreisser 60 m über dem Gelände
+id <- sample(npoints(las), 20)
+las$Z[id] <- las$Z[id] + 60
+las <- classify_noise(las, sor(k = 10, m = 3))
+table(las$Classification)
+
+### ivf
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f)
+set.seed(1)
+id <- sample(npoints(las), 20)
+las$Z[id] <- las$Z[id] + 60
+las <- classify_noise(las, ivf(res = 5, n = 6))
+sum(las$Classification == LASNOISE)
+
+### remove_noise
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f)
+las <- classify_noise(las, sor(k = 10, m = 3))
+clean <- remove_noise(las)
+c(vorher = npoints(las), nachher = npoints(clean))
+
+### classify_ground, ptd
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f, select = "xyzrn")
+las <- classify_ground(las, ptd(res = 20))
+table(las$Classification)
+tr <- clip_transect(las, c(273457, 5274357), c(273542, 5274542), width = 4, xz = TRUE)
+with(payload(tr), plot(X, Z, asp = 1, pch = 20, cex = 0.5,
+     col = ifelse(Classification == 2, "tan4", "grey60")))
+
+### csf
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f, select = "xyzrn")
+las <- classify_ground(las, csf(sloop_smooth = TRUE, class_threshold = 1,
+                                cloth_resolution = 1, time_step = 1))
+table(las$Classification)
+
+### pmf
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f, select = "xyzrn")
+las <- classify_ground(las, pmf(ws = seq(3, 12, 3), th = seq(0.1, 1.5, length.out = 4)))
+table(las$Classification)
+
+### mcc
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f, select = "xyzrn")
+las <- classify_ground(las, mcc(s = 1.5, t = 0.3))
+table(las$Classification)
+
+### rasterize_terrain, tin
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f)
+dtm <- rasterize_terrain(las, res = 1, algorithm = tin())
+dtm
+plot(dtm, col = gray(1:50 / 50))
+
+### knnidw
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f)
+dtm <- rasterize_terrain(las, res = 1, algorithm = knnidw(k = 10, p = 2, rmax = 50))
+terra::global(dtm, "range", na.rm = TRUE)
+plot(dtm, col = gray(1:50 / 50))
+
+### kriging
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f)
+las <- clip_rectangle(las, 273450, 5274450, 273550, 5274550)  # klein: Kriging ist langsam
+dtm <- rasterize_terrain(las, res = 1, algorithm = kriging(k = 40))
+plot(dtm, col = gray(1:50 / 50))
+
+### rasterize_density
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+d <- rasterize_density(las, res = 10)
+d
+plot(d)
+
+### normalize_height
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f)
+nlas <- normalize_height(las, tin())
+range(las$Z)
+range(nlas$Z)
+range(filter_ground(nlas)$Z)     # Boden exakt 0
+tr <- clip_transect(nlas, c(273457, 5274357), c(273542, 5274542), width = 4, xz = TRUE)
+with(payload(tr), plot(X, Z, asp = 1, pch = 20, cex = 0.5,
+     col = ifelse(Classification == 2, "tan4", "darkgreen")))
+
+### unnormalize_height
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f)
+nlas <- normalize_height(las, tin())
+back <- unnormalize_height(nlas)
+all.equal(back$Z, las$Z)
+
+### height_above_ground
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f)
+las <- height_above_ground(las, tin())
+summary(las$Z)     # unverändert
+summary(las$hag)   # Höhe über Boden
+
+### track_sensor, Roussel2020
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f)
+sensor <- track_sensor(las, Roussel2020(pmin = 15))
+sensor[1:3, ]
+plot(sf::st_geometry(sensor), pch = 19, cex = 0.9, axes = TRUE)
+
+### Gatziolis2019
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f)
+sensor <- track_sensor(las, Gatziolis2019())
+nrow(sensor)
+
+### normalize_intensity, range_correction
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f)
+sensor <- track_sensor(las, Roussel2020(pmin = 15))
+las <- normalize_intensity(las, range_correction(sensor, Rs = 2000))
+summary(las$RawIntensity)
+summary(las$Intensity)
+
+### rasterize_canopy, p2r
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+chm <- rasterize_canopy(las, res = 0.5, algorithm = p2r(subcircle = 0.15))
+chm
+plot(chm, col = height.colors(50))
+
+### dsmtin
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+chm <- rasterize_canopy(las, res = 0.5, algorithm = dsmtin(max_edge = 8))
+plot(chm, col = height.colors(50))
+
+### pitfree
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+chm <- rasterize_canopy(las, 0.5, pitfree(thresholds = c(0, 10, 20), max_edge = c(0, 1.5)))
+plot(chm, col = height.colors(50))
+
+### spikefree, dsm_spikefree
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+spacing <- sqrt(1 / density(las))         # mittlerer Punktabstand
+spacing
+chm <- rasterize_canopy(las, 0.5, spikefree(freeze_distance = 3 * spacing))
+plot(chm, col = height.colors(50))
+
+### lspikefree
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f, filter = "-keep_first")
+chm <- rasterize_canopy(las, 0.5, lspikefree())
+plot(chm, col = height.colors(50))
+
+### pitfill_stonge2008
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+chm <- rasterize_canopy(las, 0.5, dsmtin())     # mit Gruben
+filled <- pitfill_stonge2008(chm)
+terra::global(filled - chm, c("max", "mean"), na.rm = TRUE)   # aufgefüllt (m)
+plot(filled, col = height.colors(50))
+
+### locate_trees, lmf
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+ttops <- locate_trees(las, lmf(ws = 5))
+ttops
+chm <- rasterize_canopy(las, 0.5, p2r(0.15))
+plot(chm, col = height.colors(50))
+plot(sf::st_geometry(ttops), add = TRUE, pch = 3)
+
+### manual | noeval: Öffnet ein interaktives 3D-Fenster, in dem du mit der Maus Spitzen setzt. Ohne Bildschirm nicht ausführbar, deshalb keine Ausgabe.
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+ttops <- locate_trees(las, lmf(ws = 5))
+ttops <- locate_trees(las, manual(detected = ttops))   # Spitzen von Hand korrigieren
+
+### segment_trees, dalponte2016
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+chm <- rasterize_canopy(las, 0.5, p2r(0.3))
+ttops <- locate_trees(chm, lmf(ws = 5))
+las <- segment_trees(las, dalponte2016(chm, ttops))
+length(unique(na.omit(las$treeID)))
+cols <- pastel.colors(400)
+with(payload(las), plot(X, Y, asp = 1, pch = 20, cex = 0.3, col = cols[treeID]))
+
+### li2012
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+las <- segment_trees(las, li2012(dt1 = 1.5, dt2 = 2, R = 2, Zu = 15, hmin = 2))
+length(unique(na.omit(las$treeID)))
+cols <- pastel.colors(400)
+with(payload(las), plot(X, Y, asp = 1, pch = 20, cex = 0.3, col = cols[treeID]))
+
+### silva2016
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+chm <- rasterize_canopy(las, 0.5, p2r(0.3))
+ttops <- locate_trees(chm, lmf(ws = 5))
+algo <- silva2016(chm, ttops)
+crowns <- algo()          # ohne Punktwolke: Raster mit Kronen-IDs
+crowns
+plot(crowns, col = pastel.colors(200), legend = FALSE)
+
+### watershed
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+chm <- rasterize_canopy(las, 0.5, p2r(0.3))
+crowns <- watershed(chm, th_tree = 2)()    # braucht EBImage
+length(unique(terra::values(crowns, na.rm = TRUE)))
+plot(crowns, col = pastel.colors(200), legend = FALSE)
+
+### crown_metrics, .stdtreemetrics
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)         # enthält schon treeID
+crowns <- crown_metrics(las, .stdtreemetrics, geom = "convex")
+head(crowns, 3)
+plot(crowns["convhull_area"], main = "Kronenfläche (m²)")
+
+### cloud_metrics
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+cloud_metrics(las, ~list(zmean = mean(Z), zmax = max(Z), n = length(Z)))
+
+### pixel_metrics
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+m <- pixel_metrics(las, ~list(zmean = mean(Z), zsd = sd(Z)), res = 20)
+m
+plot(m)
+
+### .stdmetrics
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+m <- pixel_metrics(las, .stdmetrics_z, res = 20)
+names(m)
+
+### plot_metrics
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+plots <- sf::st_read(system.file("extdata", "efi_plot.shp", package = "lidR"), quiet = TRUE)
+D <- plot_metrics(las, .stdmetrics_z, plots, radius = 11.28)
+sf::st_drop_geometry(D)[, c("IDPEP", "VOI", "zmean", "zq85")]
+
+### hexagon_metrics
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+hex <- hexagon_metrics(las, ~list(zmax = max(Z)), area = 400)
+hex
+plot(hex["zmax"])
+
+### polygon_metrics
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+plots <- sf::st_read(system.file("extdata", "efi_plot.shp", package = "lidR"), quiet = TRUE)
+polys <- sf::st_buffer(plots, 20)
+pm <- polygon_metrics(las, ~list(zmax = max(Z), n = length(Z)), polys)
+sf::st_drop_geometry(pm)
+
+### voxel_metrics
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+vm <- voxel_metrics(las, ~list(N = length(Z)), res = 4)
+head(vm)
+
+### point_metrics
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+pm <- point_metrics(las, ~list(imean = mean(Intensity)), k = 7)
+head(pm, 4)
+
+### point_eigenvalues
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+ev <- point_eigenvalues(las, k = 20, metrics = TRUE)
+head(ev, 3)
+
+### template_metrics
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+template <- terra::rast(terra::ext(sf::st_bbox(las)), resolution = 25, crs = sf::st_crs(las)$wkt)
+m <- template_metrics(las, ~max(Z), template)
+m
+
+### rumple_index
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+top <- decimate_points(las, highest(1))
+r <- pixel_metrics(top, ~rumple_index(X, Y, Z), res = 15)
+r
+plot(r)
+
+### readLAScatalog
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+ctg <- readLAScatalog(f)
+ctg
+
+### opt_chunk_size, opt_chunk_buffer, opt_chunk_alignment
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+ctg <- readLAScatalog(f)
+opt_chunk_size(ctg) <- 100
+opt_chunk_buffer(ctg) <- 15
+opt_chunk_alignment(ctg) <- c(0, 0)
+plot(ctg, chunk_pattern = TRUE)
+
+### opt_output_files, opt_select, opt_filter
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+ctg <- readLAScatalog(f)
+opt_output_files(ctg) <- paste0(tempdir(), "/{*}_veg")
+opt_select(ctg) <- "xyzc"
+opt_filter(ctg) <- "-drop_class 2"
+summary(ctg)
+
+### opt_independent_files, opt_merge
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+ctg <- readLAScatalog(f)
+opt_independent_files(ctg) <- TRUE
+opt_merge(ctg) <- FALSE
+opt_chunk_size(ctg)
+opt_chunk_buffer(ctg)
+opt_merge(ctg)
+
+### set_lidr_threads
+set_lidr_threads(2)
+get_lidr_threads()
+
+### catalog_retile
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+ctg <- readLAScatalog(f)
+opt_chunk_size(ctg) <- 120
+opt_chunk_buffer(ctg) <- 0
+opt_output_files(ctg) <- paste0(tempdir(), "/kachel_{XLEFT}_{YBOTTOM}")
+tiles <- catalog_retile(ctg)
+basename(tiles$filename)
+plot(tiles)
+
+### catalog_intersect, catalog_select | noimg
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+ctg <- readLAScatalog(f)
+opt_chunk_size(ctg) <- 120; opt_chunk_buffer(ctg) <- 0
+opt_output_files(ctg) <- paste0(tempdir(), "/t_{XLEFT}_{YBOTTOM}")
+tiles <- catalog_retile(ctg)
+plots <- sf::st_read(system.file("extdata", "efi_plot.shp", package = "lidR"), quiet = TRUE)
+sub <- catalog_intersect(tiles, sf::st_buffer(plots[1, ], 5))
+basename(sub$filename)
+# catalog_select(tiles) wählt Kacheln interaktiv auf der Karte
+
+### catalog_map | noimg
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+ctg <- readLAScatalog(f)
+opt_chunk_size(ctg) <- 120
+opt_chunk_buffer(ctg) <- 10
+hoehe <- function(las) pixel_metrics(las, ~max(Z), res = 10)
+out <- catalog_map(ctg, hoehe)
+out
+
+### catalog_apply | noimg
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+ctg <- readLAScatalog(f)
+opt_chunk_size(ctg) <- 120
+opt_chunk_buffer(ctg) <- 10
+f_chunk <- function(chunk) {
+  las <- readLAS(chunk)
+  if (is.empty(las)) return(NULL)
+  las <- filter_poi(las, buffer == 0)        # Puffer entfernen
+  data.frame(n = npoints(las), zmax = max(las$Z))
+}
+res <- catalog_apply(ctg, f_chunk)
+do.call(rbind, res)
+
+### plugins
+f <- system.file("extdata", "Topography.laz", package = "lidR")
+las <- readLAS(f)
+mba <- function(n = 1, m = 1, h = 8, extend = TRUE) {
+  f <- function(gnd, where) {
+    MBA::mba.points(gnd@data, where, n, m, h, extend)$xyz.est[, 3]
+  }
+  plugin_dtm(f)
+}
+dtm <- rasterize_terrain(las, res = 1, algorithm = mba(h = 6))
+plot(dtm, col = gray(1:50 / 50))
+
+### segment_shapes, shp_plane
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+las <- readLAS(f)
+las <- segment_shapes(las, shp_plane(th1 = 25, th2 = 6, k = 25), "planar")
+table(las$planar)
+
+### segment_snags, wing2015
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f, select = "xyzi", filter = "-keep_first")
+bbpr <- matrix(c(0.80, 0.80, 0.70, 0.85, 0.85, 0.60,       # Wing et al. 2015,
+                 0.80, 0.80, 0.60, 0.90, 0.90, 0.55), 3, 4) # Tabelle 2
+las <- segment_snags(las, wing2015(neigh_radii = c(1.5, 1, 2), BBPRthrsh_mat = bbpr))
+table(las$snagCls)
+
+### knn
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+nn <- knn(las, k = 5)
+str(nn)
+
+### knn_distance
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+las <- knn_distance(las, k = 10)
+summary(las$distance)
+
+### connected_components
+f <- system.file("extdata", "dbh.laz", package = "lidR")
+las <- readLAS(f)
+las <- connected_components(las, res = 0.02, min_pts = 20)
+table(las$clusterID)
+
+### fit_circle
+f <- system.file("extdata", "dbh.laz", package = "lidR")
+las <- readLAS(f)                       # TLS-Schnitt durch einen Stamm
+xyz <- as.matrix(las@data[, .(X, Y, Z)])
+circle <- fit_circle(xyz)
+c(x = circle$center_x[[1]], y = circle$center_y[[1]], radius = circle$radius[[1]])
+with(payload(las), plot(X, Y, asp = 1, pch = 20, cex = 0.4))
+symbols(circle$center_x, circle$center_y, circles = circle$radius,
+        inches = FALSE, add = TRUE, fg = "red", lwd = 2)
+
+### st_concave_hull
+f <- system.file("extdata", "MixedConifer.laz", package = "lidR")
+las <- readLAS(f)
+hull <- st_concave_hull(las)
+sf::st_area(hull)
+plot(hull, col = "grey90")
+
+### catalog_boundaries
+f <- system.file("extdata", "Megaplot.laz", package = "lidR")
+ctg <- readLAScatalog(f)
+b <- catalog_boundaries(ctg, concavity = 1, length_threshold = 15)
+sf::st_area(b)
+plot(b, col = "grey90")
+
+### interpret_waveform | noeval: Braucht eine Datei mit Full-Waveform-Daten. Die Beispieldaten von lidR enthalten keine, deshalb keine Ausgabe.
+las <- readLAS("waveform.las", select = "xyzW")
+fwf <- interpret_waveform(las)
