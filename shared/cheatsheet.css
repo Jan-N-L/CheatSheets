@@ -162,3 +162,32 @@ kbd{display:inline-block;min-width:26px;text-align:center;border:1px solid var(-
 .fx-r p{font-size:15px;margin:4px 0 8px}
 .fx-rel{display:flex;flex-wrap:wrap;gap:6px}
 .fx-rel button{font:inherit;font-family:"Atkinson Hyperlegible Mono",ui-monospace,monospace;font-size:14px;min-height:40px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--code);color:var(--ink);cursor:pointer}
+
+/* Lesehilfe: zu jeder Grafik und Kennzahl. Was zeigt das Bild, was heisst 0, was ist besser. */
+.lese{margin:10px 0 16px;padding:10px 14px 12px;border:2px solid color-mix(in srgb,var(--c) 50%,var(--line));border-radius:10px;background:var(--card);font-size:16px;line-height:1.5}
+.lese>b:first-child{display:flex;align-items:center;gap:8px;font-size:16px;margin-bottom:4px}
+.lese>b:first-child::before{content:"";width:18px;height:18px;flex:none;border-radius:50%;background:var(--c);-webkit-mask:radial-gradient(circle at 50% 50%,#000 30%,transparent 31%,transparent 45%,#000 46%);mask:radial-gradient(circle at 50% 50%,#000 30%,transparent 31%,transparent 45%,#000 46%)}
+.lese ul{margin:4px 0 0;padding-left:20px}.lese li{margin:3px 0}
+.lese .lq{font-size:14px;color:var(--mut);margin:6px 0 0}
+/* Skala: Wertebereich mit Zonen, optional Marker (data-v = Beschriftung) */
+.skala{margin:8px 0 6px}
+.skala .sk{display:flex;position:relative;border-radius:6px;border:1px solid var(--line);min-height:44px}
+.skala .sk.mt{margin-top:26px}
+.skala .sk>span{flex:var(--w,1);display:flex;flex-direction:column;justify-content:center;padding:5px 6px;font-size:13.5px;line-height:1.25;text-align:center;min-width:0;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.skala .sk>span:first-child{border-radius:5px 0 0 5px}.skala .sk>span:last-of-type{border-radius:0 5px 5px 0}
+.skala .sk>span b{font-family:"Atkinson Hyperlegible Mono",ui-monospace,monospace;font-size:13px}
+.skala .z0{background:var(--card)}
+.skala .z1{background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.skala .z2{background:color-mix(in srgb,var(--c) 30%,var(--card))}
+.skala .z3{background:color-mix(in srgb,var(--c) 55%,var(--card))}
+.skala .z4{background:var(--c);color:#fff}
+.skala .grad{background:linear-gradient(90deg,var(--card),var(--c))}
+.skala .mk{font-style:normal;position:absolute;left:var(--x);top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px}
+.skala .mk::after{content:attr(data-v);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:700;padding-bottom:2px}
+.skala .sx{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--mut);margin-top:3px}
+.skala .sx b{color:var(--ink)}
+.skala .sk.mb{margin-bottom:24px}
+.skala .mk.lo::after{bottom:auto;top:100%;padding:2px 0 0}
+.skala .mk.r::after{left:auto;right:-2px;transform:none}
+.skala .mk.l::after{left:-2px;transform:none}
+@media(max-width:600px){.skala .sk>span{font-size:12.5px;padding:4px 3px}.skala .sk>span b{font-size:12px}}

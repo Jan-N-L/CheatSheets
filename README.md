@@ -47,6 +47,10 @@ Alle Befehle im Repo-Ordner ausführen.
 8. Startseite neu erzeugen: `python tools/build_index.py`
 9. Optional, eigenständige Datei (z.B. für ein Claude-Artefakt): `python tools/bundle.py terra` schreibt nach `dist/terra/`.
 
+### Lesehilfe zu jeder Grafik
+
+Jede Grafik, jede Kennzahl und jede Tabelle mit Werten bekommt direkt darunter eine Lesehilfe (Baustein «Lesehilfe» in `shared/bausteine.html`): was das Bild zeigt, was 0 und der grösste Wert heissen, was besser ist (oder dass es kein besser gibt), ein Satz zu den Zahlen im Bild, Quelle. Zonen einer Skala nur aus einer Quelle übernehmen.
+
 ### Grafiken aus echten Rechnungen
 
 Optional schreibt ein Skript im Ordner `build/` (z.B. `cluster/build/figdata.R`) die Daten für die Grafiken der Seite nach `build/figdata.json`. `tools/build_data.py` setzt sie in den Block `<script type="application/json" id="figdata">` ein. Ablauf dann: `Rscript <ordner>/build/figdata.R`, danach Schritt 6.

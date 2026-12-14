@@ -43,13 +43,13 @@
 <div class="pipe"><div class="w">
 <svg id="hero" viewBox="0 0 1000 300" role="img" aria-label="Der Datensatz ruspini in fünf Schritten: Unähnlichkeitsmatrix mit vier hellen Blöcken, vier Cluster um ihre Medoide, Dendrogramm mit Schnitt bei vier Clustern, Silhouettenbalken je Cluster, Gap-Kurve mit Maximum bei k gleich 4"></svg>
 <ol class="steps">
-<li><a href="#diss"><b>1</b><code>daisy()</code><span>Unähnlichkeiten (hell = ähnlich)</span></a></li>
-<li><a href="#part"><b>2</b><code>pam()</code><span>4 Cluster um 4 Medoide</span></a></li>
-<li><a href="#hier"><b>3</b><code>agnes()</code><span>Baum, Schnitt bei 4 Clustern</span></a></li>
-<li><a href="#guete"><b>4</b><code>silhouette()</code><span>Wie gut passt jeder Punkt?</span></a></li>
-<li><a href="#guete"><b>5</b><code>clusGap()</code><span>Gap am grössten bei k = 4</span></a></li>
+<li><a href="#diss"><b>1</b><code>daisy()</code><span>Unähnlichkeiten: hell = ähnlich, helle Blöcke = Cluster</span></a></li>
+<li><a href="#part"><b>2</b><code>pam()</code><span>4 Cluster, Linie = Zuordnung zum Medoid</span></a></li>
+<li><a href="#hier"><b>3</b><code>agnes()</code><span>Baum: je höher die Verbindung, desto unähnlicher</span></a></li>
+<li><a href="#guete"><b>4</b><code>silhouette()</code><span>Balken nahe 1 = gut zugeordnet</span></a></li>
+<li><a href="#guete"><b>5</b><code>clusGap()</code><span>Ring = gewähltes k, hier 4</span></a></li>
 </ol>
-<p class="meta">Alle Grafiken dieser Seite sind echte Rechnungen mit cluster 2.1.8.3, meist mit dem Datensatz ruspini (75 Punkte). Ausnahme: die Entscheidungstabelle im ersten Kapitel.</p>
+<p class="meta">Alle Grafiken dieser Seite sind echte Rechnungen mit cluster 2.1.8.3, meist mit dem Datensatz ruspini (75 Punkte). Ausnahme: die Entscheidungstabelle im ersten Kapitel. Unter jeder Grafik steht eine Lesehilfe: was die Achsen zeigen, was 0 heisst und was besser ist.</p>
 </div></div>
 </div>
 </header>
@@ -57,7 +57,7 @@
 <nav class="nav" aria-label="Kapitel">
 <div class="in">
 <div class="scroll">
-<a href="#wahl">Methode wählen</a><a href="#diss">Unähnlichkeiten</a><a href="#part">Partitionen</a><a href="#hier">Hierarchie</a><a href="#guete">Güte und k</a><a href="#plot">Grafiken</a><a href="#stats">Mit stats</a><a href="#daten">Daten</a><a href="#notes">Buch vs. Paket</a><a href="#src">Quellen</a>
+<a href="#wahl">Methode wählen</a><a href="#kennz">Kennzahlen lesen</a><a href="#diss">Unähnlichkeiten</a><a href="#part">Partitionen</a><a href="#hier">Hierarchie</a><a href="#guete">Güte und k</a><a href="#plot">Grafiken</a><a href="#stats">Mit stats</a><a href="#daten">Daten</a><a href="#notes">Buch vs. Paket</a><a href="#src">Quellen</a>
 </div>
 <div class="srch" role="search"><label for="q" class="vh">Seite durchsuchen</label><input id="q" type="search" placeholder="Suchen, z.B. gower" autocomplete="off" title="Enter: nächster Treffer, Shift+Enter: vorheriger, Esc: löschen, Taste / springt hierher"><button type="button" class="qb" id="qprev" aria-label="Vorheriger Treffer" disabled>↑</button><button type="button" class="qb" id="qnext" aria-label="Nächster Treffer" disabled>↓</button><span id="hits" aria-live="polite"></span></div>
 </div>
@@ -121,6 +121,29 @@
 </div>
 </section>
 
+<section class="sec" id="kennz" style="--c:#2f5d8a">
+<header><h2>Kennzahlen lesen: was ist gut?</h2></header>
+<div class="body" style="grid-template-columns:minmax(0,1fr)">
+<div>
+<table class="stack"><thead><tr><th>Kennzahl</th><th>aus</th><th>Bereich</th><th>Gut ist</th><th>So lesen</th></tr></thead><tbody>
+<tr><td>Silhouettenbreite s(i)</td><td><code>silhouette()</code></td><td>−1 bis 1</td><td>nahe 1</td><td>1: gut im eigenen Cluster. 0: liegt zwischen zwei Clustern. Negativ: wohl im falschen Cluster.</td></tr>
+<tr><td>Silhouettenkoeffizient (grösste mittlere Breite über alle k)</td><td><code>$silinfo$avg.width</code></td><td>−1 bis 1</td><td>≥ 0.71</td><td>≥ 0.71 starke, 0.51 bis 0.70 vernünftige, 0.26 bis 0.50 schwache, eventuell künstliche Struktur; ≤ 0.25 keine Struktur. 0.8 ist also klar besser als 0.0.</td></tr>
+<tr><td>Agglomerativer bzw. divisiver Koeffizient</td><td><code>$ac</code>, <code>$dc</code>, <code>coef()</code></td><td>0 bis 1</td><td>nahe 1</td><td>Nahe 1: Beobachtungen verschmelzen früh mit ihrem Cluster, verglichen mit dem letzten Schritt. Wächst mit n: nur Datensätze ähnlicher Grösse vergleichen.</td></tr>
+<tr><td>Dunn-Koeffizient, normiert</td><td><code>fanny()$coeff[2]</code></td><td>0 bis 1</td><td>kein besser</td><td>0: ganz unscharf, alle Anteile 1/k. 1: scharf, Anteile nur 0 oder 1. Roh (<code>$coeff[1]</code>) liegt zwischen 1/k und 1.</td></tr>
+<tr><td>Zugehörigkeit</td><td><code>fanny()$membership</code></td><td>0 bis 1, Zeilensumme 1</td><td>kein besser</td><td>0.69 bei Cluster 2 heisst: gehört zu 69 % zu Cluster 2.</td></tr>
+<tr><td>Gap</td><td><code>clusGap()</code></td><td>keine feste Grenze</td><td>gross</td><td>Um 0: nicht kompakter als gleichverteilte Zufallsdaten. Grösser: mehr Struktur als im Zufall. k mit <code>maxSE()</code> wählen, nicht stur das Maximum.</td></tr>
+<tr><td>SE.sim</td><td><code>clusGap()$Tab</code></td><td>ab 0</td><td>klein</td><td>Unsicherheit der Gap aus B Simulationen.</td></tr>
+<tr><td>Gower-Distanz</td><td><code>daisy()</code></td><td>0 bis 1</td><td>kein besser</td><td>0: gleich. 1: in jeder Variable so verschieden wie in den Daten möglich.</td></tr>
+<tr><td>Euklid, Manhattan</td><td><code>daisy()</code>, <code>dist()</code></td><td>ab 0, offen</td><td>kein besser</td><td>0: gleich. Keine Obergrenze, Grösse hängt von den Einheiten ab.</td></tr>
+<tr><td>diameter, separation</td><td><code>$clusinfo</code></td><td>ab 0</td><td>Durchmesser klein, Separation gross</td><td>diameter: grösster Abstand im Cluster. separation: kleinster Abstand zu einem fremden Cluster.</td></tr>
+<tr><td>isolation</td><td><code>$isolation</code></td><td>L*, L, no</td><td>L*</td><td>L*: Durchmesser kleiner als Separation. L: jede Beobachtung ist allen eigenen näher als allen fremden. no: nicht isoliert.</td></tr>
+<tr><td>Streuungsanteil im clusplot</td><td>Untertitel von <code>clusplot()</code></td><td>0 bis 100 %</td><td>hoch</td><td>So viel der Streuung zeigen die zwei Achsen. Klein: Überlappungen im Bild können durch die Projektion entstehen.</td></tr>
+</tbody></table>
+<p class="lq" style="font-size:14px;color:var(--mut)">Nach den Hilfeseiten silhouette, agnes.object, diana, fanny.object, clusGap, daisy, pam.object und clusplot.default. Deutung des Silhouettenkoeffizienten: Struyf, Hubert und Rousseeuw (1997), Tabelle 2; die Autoren nennen sie subjektiv und unabhängig von der Anzahl Beobachtungen.</p>
+</div>
+</div>
+</section>
+
 <section class="sec" id="diss" style="--c:#0b7477">
 <header><h2>Unähnlichkeiten mit daisy()</h2><a href="https://doi.org/10.1002/9780470316801.ch1">Buch: Kapitel 1 ↗</a></header>
 <div class="body">
@@ -144,6 +167,16 @@
 <table class="stack gw" id="gower"><thead><tr><th>Variable</th><th>Typ</th><th>Blume 1</th><th>Blume 2</th><th>Beitrag</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
 <figcaption>Datensatz flower, gerechnet mit <code style="display:inline">daisy(flower)</code>. Nominal (N): gleich 0, sonst 1. Ordinal (O): Abstand der Rangcodes durch ihre Spannweite. Zahl (I): absolute Differenz durch die Spannweite der Spalte.</figcaption>
 </figure>
+<div class="lese"><b>So liest du das</b>
+<div class="skala" role="img" aria-label="Skala der Gower-Distanz von 0 gleich bis 1 ganz verschieden; Marker beim Wert für Blume 1 und 2">
+<div class="sk mt"><span class="grad"></span><i class="mk" id="gwmk"></i></div>
+<div class="sx"><span><b>0</b> gleich</span><span>ganz verschieden <b>1</b></span></div></div>
+<ul>
+<li>Jede Zeile ist der Beitrag einer Variable: 0 = gleich, 1 = so verschieden, wie es in den Daten maximal vorkommt.</li>
+<li>Die Gower-Distanz ist der Mittelwert der Beiträge, liegt also auch zwischen 0 und 1. <span id="gwtx"></span></li>
+<li>Klein heisst ähnlich. Ein «besser» gibt es nicht: die Distanz sagt nur, wie verschieden zwei Zeilen sind.</li>
+<li>Euklid und Manhattan beginnen auch bei 0 (= gleich), haben aber keine Obergrenze und hängen von den Einheiten ab. Dafür gibt es <code style="display:inline">stand = TRUE</code>.</li>
+</ul></div>
 <h3>Typen in daisy()</h3>
 <table class="stack"><thead><tr><th>Kürzel</th><th>type = list(…)</th><th>Bedeutung</th></tr></thead><tbody>
 <tr><td><code>A</code></td><td><code>asymm</code></td><td>asymmetrisch binär: zwei Nullen zählen nicht</td></tr>
@@ -197,11 +230,26 @@
 <svg id="pamfig" viewBox="0 0 420 300" role="img" aria-label="Streudiagramm von ruspini mit vier Clustern; jede Beobachtung ist mit ihrem Medoid verbunden, die Medoide sind die Zeilen 10, 32, 52 und 70"></svg>
 <div class="lg" id="pamlg"></div>
 <figcaption>Linien: jede Beobachtung zu ihrem Medoid. Grosse Rauten mit Nummer: Medoide. Form und Farbe zeigen den Cluster.</figcaption>
+<div class="lese"><b>So liest du das</b><ul>
+<li>Punkt = Beobachtung, Form und Farbe = Cluster. Grosse Raute mit Nummer = Medoid.</li>
+<li>Linie = Zuordnung zum nächsten Medoid. pam wählt die Medoide so, dass alle Linien zusammen möglichst kurz sind.</li>
+<li>Gut ist: kurze Linien innerhalb der Gruppen und grosse Lücken zwischen den Gruppen.</li>
+<li>In Zahlen (<code style="display:inline">pm$clusinfo</code>): Cluster 1 hat Durchmesser 40.2 und Separation 40.5. Der Durchmesser ist kleiner, also ein isolierter L*-Cluster. Cluster 2 und 3 haben Durchmesser 36.6 bzw. 47.6, aber nur Separation 24.0: nicht isoliert.</li>
+</ul><p class="lq">Quellen: Hilfe pam.object; Struyf et al. (1997), Abschnitt 2.1. Zahlen aus dem Beispiel pam.object.</p></div>
 </figure>
 <div data-m="fz">
 <h3>fanny(ruspini, 4): Unschärfe je nach memb.exp</h3>
 <div class="bars" id="fzbars" role="img" aria-label="Normierter Dunn-Koeffizient sinkt von fast 1 bei memb.exp 1.2 auf etwa 0.38 bei 2.2"></div>
 <p style="font-size:15px;color:var(--mut);margin-top:4px">Normierter Dunn-Koeffizient: 1 = scharf, 0 = ganz unscharf. Gerechnet für jeden Wert von memb.exp.</p>
+<div class="lese"><b>So liest du das</b>
+<div class="skala" role="img" aria-label="Skala des normierten Dunn-Koeffizienten von 0 ganz unscharf bis 1 scharf, mit Markern für memb.exp 1.2 und 2">
+<div class="sk mt mb"><span class="grad"></span><i class="mk" id="fzmk1"></i><i class="mk lo" id="fzmk2"></i></div>
+<div class="sx"><span><b>0</b> ganz unscharf</span><span>scharf <b>1</b></span></div></div>
+<ul>
+<li>0 heisst: jede Beobachtung gehört zu 1/k zu jedem Cluster. 1 heisst: Anteile nur 0 oder 1, wie bei pam.</li>
+<li>Kein «besser» oder «schlechter»: unscharf zeigt Übergänge. Nahe 0 sagt die Einteilung aber nichts mehr aus; fanny warnt dann und rät zu kleinerem memb.exp.</li>
+<li>Zugehörigkeit lesen: In <code style="display:inline">fanny(agriculture, 2)</code> hat Spanien 0.31 und 0.69, gehört also zu 69 % zu Cluster 2 und liegt zwischen den Gruppen.</li>
+</ul><p class="lq">Quellen: Hilfe fanny und fanny.object; Struyf et al. (1997), Tabelle 3; Beispiel fanny.object.</p></div>
 </div>
 <h3 data-m="mix">pam, clara oder fanny?</h3>
 <table class="stack" data-m="mix"><thead><tr><th>Funktion</th><th>Eingabe</th><th>Aufwand</th><th>Ergebnis</th></tr></thead><tbody>
@@ -240,9 +288,24 @@
 <div class="lg" id="aglg"></div>
 <figcaption>agnes(agriculture), Methode average. Links: Baum, Höhe nach links. Rechts: Banner wie plot(ag, which.plots = 1); die helle Lücke reicht bis zur Höhe, auf der die zwei Nachbarn vereint werden. Gestrichelt: Schnitt bei k = 2.</figcaption>
 </figure>
+<div class="lese"><b>So liest du das</b><ul>
+<li>Baum: Blätter = Beobachtungen. Zwei Äste treffen sich auf der Höhe der Unähnlichkeit der beiden Cluster. Je weiter links, desto unähnlicher.</li>
+<li id="agjump"></li>
+<li>Banner von agnes: Die Fahne flattert links, die Stange steht rechts. Jeder Balken beginnt bei der Höhe, auf der die zwei Nachbarn vereint werden. Breiter Balken = früh vereint = sehr ähnlich. Leere Zeile (zwischen I und GR) = erst im letzten Schritt vereint.</li>
+<li>Banner von diana ist gespiegelt: Stange links, jeder Balken endet beim Durchmesser des Clusters, der dort geteilt wird.</li>
+</ul><p class="lq">Quellen: Hilfen plot.agnes, plot.diana, pltree; Struyf et al. (1997), Abschnitt 3.</p></div>
 <h3>Methoden im Vergleich (agriculture)</h3>
 <table class="stack" id="actab"><thead><tr><th>Aufruf</th><th>Koeffizient</th></tr></thead><tbody></tbody></table>
-<div class="tip"><b>Banner lesen:</b> Breite farbige Balken bedeuten frühe Verschmelzung, also starke Struktur. Der Koeffizient ist der gefüllte Anteil des Banners.</div>
+<div class="lese"><b>So liest du das</b>
+<div class="skala" role="img" aria-label="Skala für ac und dc von 0 bis 1, Marker bei ac 0.78 für agnes average und dc 0.87 für diana">
+<div class="sk mt mb"><span class="grad"></span><i class="mk" id="acmk"></i><i class="mk lo" id="dcmk"></i></div>
+<div class="sx"><span><b>0</b> keine Struktur</span><span>klare Struktur <b>1</b></span></div></div>
+<ul>
+<li>ac und dc liegen zwischen 0 und 1 und sind der gefüllte Anteil des Banners. Nahe 1: die Beobachtungen verschmelzen früh mit ihrem Cluster, verglichen mit dem letzten Schritt.</li>
+<li>Höher ist besser, aber nur im selben Datensatz: beide wachsen mit der Anzahl Beobachtungen. dc ist meist etwas grösser als ac.</li>
+<li>Für agriculture bezeichnen die Autoren ac = 0.78 und dc = 0.87 als hoch, also gute Clusterstruktur.</li>
+<li>Die Werte hängen von der Methode ab (Tabelle oben). Die Hilfe gibt keine Regel, die Methode nach dem Koeffizienten zu wählen.</li>
+</ul><p class="lq">Quellen: Hilfen agnes.object, diana, coef.hclust; Struyf et al. (1997), Abschnitt 3.</p></div>
 </div>
 </div>
 </section>
@@ -272,14 +335,44 @@
 <svg id="silfig" viewBox="0 0 420 300" role="img" aria-label="Silhouettenbalken für 75 Beobachtungen, nach Cluster sortiert. Alle Werte positiv, zwischen 0.42 und 0.85; Mittelwert 0.74"></svg>
 <figcaption>Nahe 1: gut im Cluster. Um 0: zwischen zwei Clustern. Negativ: wohl falsch zugeordnet. Gestrichelt: Mittelwert.</figcaption>
 </figure>
+<div class="lese"><b>So liest du das</b>
+<p style="margin:2px 0 0;font-size:15px">Einzelne Beobachtung, s(i):</p>
+<div class="skala" role="img" aria-label="Skala der Silhouettenbreite von minus 1, wohl falscher Cluster, über 0, zwischen zwei Clustern, bis 1, gut zugeordnet">
+<div class="sk"><span class="grad"></span></div>
+<div class="sx"><span><b>−1</b> wohl falscher Cluster</span><span><b>0</b> zwischen zwei</span><span>gut zugeordnet <b>1</b></span></div></div>
+<p style="margin:10px 0 0;font-size:15px">Mittel über alle Beobachtungen (Silhouettenkoeffizient):</p>
+<div class="skala" role="img" aria-label="Skala für die mittlere Silhouettenbreite: bis 0.25 keine Struktur, 0.26 bis 0.50 schwach, 0.51 bis 0.70 vernünftig, ab 0.71 stark; Marker bei 0.74 für ruspini">
+<div class="sk mt"><span class="z1" style="--w:25"><b>≤ 0.25</b>keine</span><span class="z2" style="--w:25"><b>0.26 bis 0.50</b>schwach</span><span class="z3" style="--w:20"><b>0.51 bis 0.70</b>vernünf&shy;tig</span><span class="z4" style="--w:30"><b>0.71 bis 1</b>stark</span><i class="mk" id="silmk"></i></div>
+<div class="sx"><span><b>0</b></span><span><b>1</b></span></div></div>
+<ul>
+<li>Jeder Balken = eine Beobachtung, Länge = s(i). Lange Balken = gut im Cluster. Kurze oder negative Balken: diese Beobachtungen prüfen.</li>
+<li>0.8 ist besser als 0.0: Bei 0.8 ist die Beobachtung ihrem eigenen Cluster viel näher als dem nächsten fremden. Bei 0.0 liegt sie genau dazwischen.</li>
+<li id="siltx"></li>
+<li>Die Stufen der zweiten Skala gelten für die mittlere Breite, nicht für einzelne Balken. Die Autoren nennen sie subjektiv; sie hängen nicht von der Anzahl Beobachtungen ab.</li>
+</ul><p class="lq">Quellen: Hilfe silhouette; Struyf et al. (1997), Tabelle 2.</p></div>
 <h3>Mittlere Silhouettenbreite je k</h3>
 <svg id="avgfig" viewBox="0 0 420 170" role="img" aria-label="Mittlere Silhouettenbreite von pam auf ruspini für k von 2 bis 8, höchster Wert 0.74 bei k gleich 4"></svg>
+<div class="lese"><b>So liest du das</b><ul>
+<li>Höher ist besser. Nimm das k mit der grössten mittleren Breite.</li>
+<li id="avgtx"></li>
+</ul></div>
 <h3>Gap-Statistik je k</h3>
 <svg id="gapfig" viewBox="0 0 420 190" role="img" aria-label="Gap-Kurve von clusGap mit pam auf ruspini, k von 1 bis 8, mit Fehlerbalken; gewählt wird k gleich 4"></svg>
 <p style="font-size:15px;color:var(--mut);margin-top:4px">clusGap(ruspini, pam1, K.max = 8, B = 100) mit set.seed(42), Fehlerbalken ± SE.sim.</p>
+<div class="lese"><b>So liest du das</b><ul>
+<li>Gap(k) = E*[log W(k)] − log W(k): wie viel kompakter die Cluster sind als in gleichverteilten Zufallsdaten ohne Struktur.</li>
+<li id="gaptx"></li>
+<li>Fehlerbalken = SE.sim, die Unsicherheit aus den B Simulationen. Liegen zwei Punkte weniger als einen Fehlerbalken auseinander, ist der Unterschied nicht sicher.</li>
+<li>Darum nicht stur das Maximum nehmen: firstSEmax wählt das kleinste k, das höchstens 1 SE unter dem ersten lokalen Maximum liegt. Kommt k = 1 heraus, ist keine Aufteilung klar besser als gar keine.</li>
+</ul><p class="lq">Quelle: Hilfe clusGap.</p></div>
 <h3>Regeln in maxSE()</h3>
 <table class="stack" id="mstab"><thead><tr><th>method</th><th>gewählt</th><th>Regel</th></tr></thead><tbody></tbody></table>
 <p style="font-size:15px;color:var(--mut)">Gewählt für die Beispielwerte der Hilfeseite: f = 2, 3, 5, 4, 7, 8, 5, 4 und SE.f = 0.5, 0.5, 1, 0.5, 0.5, 1.5, 0.5, 0.5.</p>
+<div class="lese"><b>So liest du das</b><ul>
+<li>Dieselbe Kurve, verschiedene Regeln, verschiedene k.</li>
+<li>Die SE-Regeln wählen bei Unsicherheit das kleinere k. firstmax und globalmax beachten die Fehler nicht.</li>
+<li>Standard ist firstSEmax. Tibs2001SEmax ist die Empfehlung von Tibshirani et al. (2001).</li>
+</ul></div>
 </div>
 </div>
 </section>
@@ -314,6 +407,17 @@
 <div class="lg" id="elllg"></div>
 <figcaption>ellipsoidhull() je pam-Cluster, gezeichnet mit predict(). So entstehen die Ellipsen in clusplot() mit span = TRUE.</figcaption>
 </figure>
+<div class="lese"><b>So liest du das</b><ul>
+<li>Ellipse = kleinste Fläche, die alle Punkte des Clusters enthält. Mit span = FALSE (aus Mittel und Kovarianz) wird sie oft viel grösser.</li>
+<li>Überlappen zwei Ellipsen, sind die Cluster in diesem Bild nicht getrennt. clusplot zeichnet dann keine Abstandslinie zwischen ihnen.</li>
+<li>Dichte = Anzahl Punkte geteilt durch die Fläche. shade = TRUE schattiert nach Dichte; color = TRUE färbt mit steigender Dichte hellblau, hellgrün, rot, violett.</li>
+<li>clusplot-Untertitel «These two components explain … % of the point variability»: so viel der Streuung zeigt das Bild. Hoch: Bild zuverlässig. Klein: Überlappungen können durch die Projektion entstehen. ruspini hat nur 2 Spalten, daher 100 %.</li>
+</ul><p class="lq">Quellen: Hilfen clusplot.default, ellipsoidhull.</p></div>
+<div class="lese"><b>Die übrigen Grafiken lesen</b><ul>
+<li><b>plot(pm)</b>: Silhouettendiagramm wie im Kapitel <a class="lk" href="#guete">Güte und k</a>; lange Balken sind gut.</li>
+<li><b>pltree(ag)</b>: Äste treffen sich auf der Höhe der Unähnlichkeit (agnes). Bei diana teilt sich ein Ast auf der Höhe des Durchmessers des geteilten Clusters.</li>
+<li><b>plot(mo)</b>: Balkenlänge = Schritt, in dem geteilt wurde; im Balken steht die Trennvariable. Reicht ein Balken bis zum rechten Rand, haben die zwei Nachbarn in allen Variablen denselben Wert und sind nicht trennbar.</li>
+</ul><p class="lq">Quellen: Hilfen pltree, plot.mona; Struyf et al. (1997), Abschnitt 3.3.</p></div>
 <h3>clusplot(): labels und lines</h3>
 <table class="stack"><thead><tr><th>Argument</th><th>Wert</th><th>Wirkung</th></tr></thead><tbody>
 <tr><td><code>labels</code></td><td>0</td><td>keine Beschriftung (Standard)</td></tr>
@@ -392,12 +496,13 @@
 <tr><td>daisy mit Gower nur bei gemischten Typen</td><td><code>metric = "gower"</code> auch für reine Zahlen und <code>weights</code> je Variable, ergänzt von Maechler</td><td>Hilfe <a class="lk" href="https://www.rdocumentation.org/packages/cluster/versions/2.1.8.3/topics/daisy">daisy</a></td></tr>
 <tr><td>nicht im Buch</td><td><code>clusGap()</code> (Tibshirani et al. 2001), <code>medoids()</code> (seit 2.1.4), clusplot-Ellipsen nach Pison et al. (1999)</td><td>Hilfen <a class="lk" href="https://www.rdocumentation.org/packages/cluster/versions/2.1.8.3/topics/clusGap">clusGap</a>, <a class="lk" href="https://www.rdocumentation.org/packages/cluster/versions/2.1.8.3/topics/medoids">medoids</a>, <a class="lk" href="https://www.rdocumentation.org/packages/cluster/versions/2.1.8.3/topics/clusplot.default">clusplot.default</a>; NEWS 2.1.4</td></tr>
 </tbody></table>
-<h3>Fehler und Lücken in den Hilfeseiten</h3>
+<h3>Fehler und Lücken in Hilfe und Literatur</h3>
 <table class="stack"><thead><tr><th>Stelle</th><th>Problem</th><th>Beleg</th></tr></thead><tbody>
 <tr><td>Hilfe pam, Literatur</td><td>Reynolds et al. steht mit Jahr 1992, der zitierte DOI gehört zum Artikel von 2006 (J. Math. Model. Algorithms 5, 475 bis 504). Im Text zu pamonce steht richtig 2006.</td><td>Crossref <a class="lk" href="https://doi.org/10.1007/s10852-005-9022-1">10.1007/s10852-005-9022-1</a></td></tr>
 <tr><td>Hilfe pam, Literatur</td><td>FasterPAM (Schubert und Rousseeuw 2021) als «Preprint, to appear»: ist erschienen in Information Systems 101, 101804.</td><td>Crossref <a class="lk" href="https://doi.org/10.1016/j.is.2021.101804">10.1016/j.is.2021.101804</a></td></tr>
 <tr><td>Hilfe medoids, Value</td><td>Satz bricht ab («a numeric vector of length»). Zurück kommen k Zeilennummern.</td><td>Beispiel <a class="lk" href="https://www.rdocumentation.org/packages/cluster/versions/2.1.8.3/topics/medoids">medoids</a> auf dieser Seite</td></tr>
 <tr><td>Hilfe coef.hclust</td><td>nennt <code>object$heights</code>; hclust-Objekte haben das Element <code>height</code>.</td><td>Hilfe <a class="lk" href="https://www.rdocumentation.org/packages/cluster/versions/2.1.8.3/topics/coef.hclust">coef.hclust</a>, Hilfe hclust</td></tr>
+<tr><td>Struyf et al. (1997), Abschnitt 3.2</td><td>definiert den divisiven Koeffizienten als Mittel aller d(i). Richtig ist das Mittel aller 1 − d(i), wie in der Hilfe diana: nachgerechnet für diana(agriculture), 0.871 = Mittel von 1 − d(i), das Mittel von d(i) wäre 0.129.</td><td>Hilfe <a class="lk" href="https://www.rdocumentation.org/packages/cluster/versions/2.1.8.3/topics/diana">diana</a>, eigene Rechnung mit 2.1.8.3</td></tr>
 <tr><td>Hilfe agnes, Literatur</td><td>Lance und Williams «(1966)»: das Heft Computer Journal 9(4) ist auf 1967 datiert.</td><td>Crossref <a class="lk" href="https://doi.org/10.1093/comjnl/9.4.373">10.1093/comjnl/9.4.373</a></td></tr>
 </tbody></table>
 </div>
@@ -416,7 +521,7 @@
 <li>Schubert, E., Rousseeuw, P. J. (2019). Faster k-Medoids Clustering: Improving the PAM, CLARA, and CLARANS Algorithms. In: Similarity Search and Applications, LNCS, 171 bis 187. <a class="lk" href="https://doi.org/10.1007/978-3-030-32047-8_16">doi:10.1007/978-3-030-32047-8_16</a></li>
 <li>Schubert, E., Rousseeuw, P. J. (2021). Fast and eager k-medoids clustering. Information Systems 101, 101804. <a class="lk" href="https://doi.org/10.1016/j.is.2021.101804">doi:10.1016/j.is.2021.101804</a></li>
 <li>Pison, G., Struyf, A., Rousseeuw, P. J. (1999). Displaying a clustering with CLUSPLOT. Comput. Stat. Data Anal. 30, 381 bis 392. <a class="lk" href="https://doi.org/10.1016/S0167-9473(98)00102-9">doi:10.1016/S0167-9473(98)00102-9</a></li>
-<li>Struyf, A., Hubert, M., Rousseeuw, P. J. (1996). Clustering in an Object-Oriented Environment. J. Stat. Softw. 1(4). <a class="lk" href="https://doi.org/10.18637/jss.v001.i04">doi:10.18637/jss.v001.i04</a></li>
+<li>Struyf, A., Hubert, M., Rousseeuw, P. J. (1997). Clustering in an Object-Oriented Environment. J. Stat. Softw. 1(4), erschienen am 10. Februar 1997; die Hilfeseiten nennen 1996. Frei zugänglich; Tabelle 2: Deutung des Silhouettenkoeffizienten. <a class="lk" href="https://doi.org/10.18637/jss.v001.i04">doi:10.18637/jss.v001.i04</a></li>
 <li>Struyf, A., Hubert, M., Rousseeuw, P. J. (1997). Integrating robust clustering techniques in S-PLUS. Comput. Stat. Data Anal. 26, 17 bis 37. <a class="lk" href="https://doi.org/10.1016/S0167-9473(97)00020-0">doi:10.1016/S0167-9473(97)00020-0</a></li>
 <li>Belbin, L., Faith, D. P., Milligan, G. W. (1992). A comparison of two approaches to beta-flexible clustering. Multivariate Behav. Res. 27, 417 bis 433. <a class="lk" href="https://doi.org/10.1207/s15327906mbr2703_6">doi:10.1207/s15327906mbr2703_6</a></li>
 <li>Lance, G. N., Williams, W. T. (1967). A general theory of classificatory sorting strategies: 1. Hierarchical systems. Computer J. 9(4), 373 bis 380. <a class="lk" href="https://doi.org/10.1093/comjnl/9.4.373">doi:10.1093/comjnl/9.4.373</a></li>
@@ -575,6 +680,25 @@ const axisY=(Y,x0,ticks,lab,x1)=>ticks.map(t=>`<line class="ax" x1="${x0}" x2="$
   $('#ellfig').innerHTML=o;
   $('#elllg').innerHTML=[1,2,3,4].map(k=>key(k,`Cluster ${k}`)).join('');
 }
+/* Lesehilfen mit Zahlen aus figdata */
+{
+  const mk=(id,x,label)=>{const e=document.getElementById(id);if(!e)return;e.style.setProperty('--x',(x*100).toFixed(1)+'%');e.dataset.v=label;if(x>.85)e.classList.add('r');else if(x<.15)e.classList.add('l')};
+  const set=(id,h)=>{const e=document.getElementById(id);if(e)e.innerHTML=h};
+  const W=F.gower;mk('gwmk',W.total,'Blume 1 und 2: '+Number(W.total).toFixed(3));
+  set('gwtx',`Hier ${Number(W.total).toFixed(3)}: Blume 1 und 2 sind sich sehr unähnlich.`);
+  const Z=F.fanny,i12=Z.r.indexOf(1.2),i2=Z.r.indexOf(2);
+  mk('fzmk1',Z.dunn[i12],'memb.exp 1.2: '+f2(Z.dunn[i12]));mk('fzmk2',Z.dunn[i2],'memb.exp 2: '+f2(Z.dunn[i2]));
+  const A=F.agri,hs=A.height.slice().sort((a,b)=>b-a);
+  set('agjump',`Ein grosser Sprung in der Höhe heisst: diese zwei Gruppen sind viel unähnlicher als alles, was vorher vereint wurde. Hier liegt die letzte Verschmelzung bei ${f1(hs[0])}, die vorletzte bei ${f1(hs[1])}. Darum trennt der Schnitt bei k = 2 deutlich.`);
+  const M=F.methods;mk('acmk',M.ac[0],'ac (agnes) '+f2(M.ac[0]));mk('dcmk',M.dc,'dc (diana) '+f2(M.dc));
+  mk('silmk',R.avg,'ruspini, k = 4: '+f2(R.avg));
+  const lo=R.clavg.indexOf(Math.min(...R.clavg)),smin=Math.min(...R.sil.w);
+  set('siltx',`Hier: alle Balken positiv, der kürzeste ${f2(smin)}. Am wenigsten kompakt ist Cluster ${lo+1} mit Mittel ${f2(R.clavg[lo])}. Gesamtmittel ${f2(R.avg)}: laut zweiter Skala eine starke Struktur.`);
+  const V=F.avgw,b=V.w.indexOf(Math.max(...V.w)),kb=V.k[b],nb=[b-1,b+1].filter(j=>j>=0&&j<V.k.length);
+  set('avgtx',`Hier k = ${kb} mit ${f2(V.w[b])} (${nb.map(j=>'k = '+V.k[j]+': '+f2(V.w[j])).join(', ')}). Struyf et al. (1997) kommen für ruspini zum selben Schluss.`);
+  const G=F.gap;set('gaptx',`Gap um 0 heisst: nicht besser als Zufall (hier k = 1: ${f2(G.gap[0])}). Grösser ist besser; hier steigt die Gap bis k = ${G.khat} auf ${f2(G.gap[G.khat-1])}.`);
+}
+
 }
 }
 </script>
