@@ -1,0 +1,469 @@
+{
+  "meta": {
+    "package": "cluster",
+    "version": "cluster 2.1.8.3",
+    "r": "R version 4.3.3 (2024-02-29)",
+    "date": "2026-12-13"
+  },
+  "ex": {
+    "daisy": {
+      "keys": [
+        "daisy"
+      ],
+      "code": "# Unähnlichkeiten zwischen den Zeilen (12 EU-Länder, 2 Variablen)\nd <- daisy(agriculture)              # Standard: euklidisch\nround(as.matrix(d)[1:4, 1:4], 2)\ndaisy(agriculture, metric = \"manhattan\", stand = TRUE)[1:3]\n# Gemischte Typen: Gower wird automatisch gewählt\ndg <- daisy(flower, type = list(asymm = 3, ordratio = 7))\nattr(dg, \"Metric\")\nattr(dg, \"Types\")",
+      "out": "       B    DK     D    GR\nB   0.00  5.41  2.06 22.34\nDK  5.41  0.00  3.41 22.57\nD   2.06  3.41  0.00 22.66\nGR 22.34 22.57 22.66  0.00\n[1] 1.6880123 0.6221503 6.4628649\n[1] \"mixed\"\n[1] \"N\" \"N\" \"A\" \"N\" \"O\" \"O\" \"T\" \"I\"",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "dissimilarityobject": {
+      "keys": [
+        "dissimilarity.object"
+      ],
+      "code": "d <- daisy(flower)\nattributes(d)[c(\"Size\", \"Metric\", \"Types\")]\nn <- attr(d, \"Size\")\n# d(i, j) für i < j liegt an Stelle n*(i-1) - i*(i-1)/2 + j-i\ni <- 1; j <- 2\nd[n*(i-1) - i*(i-1)/2 + j-i]\nas.matrix(d)[i, j]",
+      "out": "$Size\n[1] 18\n$Metric\n[1] \"mixed\"\n$Types\n[1] \"N\" \"N\" \"N\" \"N\" \"O\" \"O\" \"I\" \"I\"\n[1] 0.8875408\n[1] 0.8875408",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "summarydissimilarity": {
+      "keys": [
+        "summary.dissimilarity",
+        "print.dissimilarity"
+      ],
+      "code": "d <- daisy(flower)\nsummary(d)\nprint(daisy(agriculture), digits = 3)",
+      "out": "153 dissimilarities, summarized :\n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n 0.1418  0.3904  0.4829  0.4865  0.5865  0.8875 \nMetric :  mixed ;  Types = N, N, N, N, O, O, I, I \nNumber of objects : 18\nDissimilarities :\n        B    DK     D    GR     E     F   IRL     I     L    NL     P\nDK   5.41                                                            \nD    2.06  3.41                                                      \nGR  22.34 22.57 22.66                                                \nE    9.82 11.18 10.39 12.57                                          \nF    3.45  3.51  2.66 20.10  8.06                                    \nIRL 12.75 13.31 13.08  9.60  3.14 10.56                              \nI    5.80  5.47  5.42 17.38  5.73  2.77  7.92                        \nL    4.28  2.22  2.30 24.04 12.12  4.06 14.57  6.66                  \nNL   1.65  5.10  2.44 20.75  8.28  2.20 11.15  4.20  4.67            \nP   17.24 17.86 17.66  5.16  7.43 15.16  4.60 12.52 19.17 15.67      \nUK   2.83  8.05  4.85 21.49  8.98  5.30 12.10  6.72  7.10  3.12 16.32\nMetric :  euclidean \nNumber of objects : 12",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "sizeDiss": {
+      "keys": [
+        "sizeDiss"
+      ],
+      "code": "d <- dist(ruspini)\nlength(d)              # n(n-1)/2 Werte\nsizeDiss(d)            # zurück zu n\nsizeDiss(1:10)         # passt zu keinem n: NA",
+      "out": "[1] 2775\n[1] 75\n[1] 5",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "lowertouppertriinds": {
+      "keys": [
+        "lower.to.upper.tri.inds",
+        "upper.to.lower.tri.inds"
+      ],
+      "code": "m <- matrix(0, 4, 4)\nm[lower.tri(m)] <- 1:6           # spaltenweise unteres Dreieck\nm\nlower.to.upper.tri.inds(4)       # Umordnung für das obere Dreieck\nupper.to.lower.tri.inds(4)",
+      "out": "     [,1] [,2] [,3] [,4]\n[1,]    0    0    0    0\n[2,]    1    0    0    0\n[3,]    2    4    0    0\n[4,]    3    5    6    0\n[1] 1 2 4 3 5 6\n[1] 1 2 4 3 5 6",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "pam": {
+      "keys": [
+        "pam"
+      ],
+      "code": "pm <- pam(ruspini, k = 4)\npm\n# Mit Unähnlichkeiten statt Messwerten\npam(daisy(ruspini, metric = \"manhattan\"), k = 4, cluster.only = TRUE)[1:12]\n# FasterPAM: zufälliger Start, schneller Swap\npf <- pam(ruspini, 4, variant = \"faster\")\ntable(pm$clustering, pf$clustering)\nplot(ruspini, col = pm$clustering, pch = pm$clustering)\npoints(pm$medoids, pch = 8, cex = 2.5, lwd = 2)",
+      "out": "Medoids:\n   ID  x   y\n10 10 19  65\n32 32 44 149\n52 52 99 119\n70 70 69  21\nClustering vector:\n 1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 \n 1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  2  2  2  2  2  2 \n27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 \n 2  2  2  2  2  2  2  2  2  2  2  2  2  2  2  2  2  3  3  3  3  3  3  3  3  3 \n53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 \n 3  3  3  3  3  3  3  3  4  4  4  4  4  4  4  4  4  4  4  4  4  4  4 \nObjective function:\n   build     swap \n17.22898 11.48637 \nAvailable components:\n [1] \"medoids\"    \"id.med\"     \"clustering\" \"objective\"  \"isolation\" \n [6] \"clusinfo\"   \"silinfo\"    \"diss\"       \"call\"       \"data\"      \n 1  2  3  4  5  6  7  8  9 10 11 12 \n 1  1  1  1  1  1  1  1  1  1  1  1 \n     1  2  3  4\n  1 20  0  0  0\n  2  0 23  0  0\n  3  0  0 17  0\n  4  0  0  0 15",
+      "img": "pam.png",
+      "note": null,
+      "secs": 0
+    },
+    "pamobject": {
+      "keys": [
+        "pam.object"
+      ],
+      "code": "pm <- pam(ruspini, 4)\npm$id.med                      # Zeilennummern der Medoide\npm$medoids                     # ihre Koordinaten\ntable(pm$clustering)\npm$clusinfo                    # Grösse, max/mittl. Abstand, Durchmesser, Separation\npm$isolation                   # L- oder L*-Cluster?\npm$objective                   # Zielfunktion nach build und swap",
+      "out": "[1] 10 32 52 70\n    x   y\n10 19  65\n32 44 149\n52 99 119\n70 69  21\n 1  2  3  4 \n20 23 17 15 \n     size max_diss  av_diss diameter separation\n[1,]   20 24.04163 12.55362 40.24922   40.49691\n[2,]   23 26.92582 10.44238 36.61967   24.04163\n[3,]   17 33.97058 13.84800 47.63402   24.04163\n[4,]   15 17.02939  8.98767 27.07397   40.49691\n 1  2  3  4 \nL* no no L* \nLevels: no L L*\n   build     swap \n17.22898 11.48637 ",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "printpam": {
+      "keys": [
+        "print.pam",
+        "summary.pam"
+      ],
+      "code": "pm <- pam(agriculture, 2)\nsummary(pm)",
+      "out": "Medoids:\n  ID    x    y\nD  3 18.7  3.5\nP 11  7.8 17.4\nClustering vector:\n  B  DK   D  GR   E   F IRL   I   L  NL   P  UK \n  1   1   1   2   2   1   2   1   1   1   2   1 \nObjective function:\n   build     swap \n3.429317 3.360610 \nNumerical information per cluster:\n     size max_diss  av_diss diameter separation\n[1,]    8 5.423099 2.891691  8.05295   5.727128\n[2,]    4 7.430343 4.298448 12.56742   5.727128\nIsolated clusters:\n L-clusters: character(0)\n L*-clusters: character(0)\nSilhouette plot information:\n    cluster neighbor sil_width\nD         1        2 0.7928036\nB         1        2 0.7657461\nNL        1        2 0.7607978\nF         1        2 0.7459605\nL         1        2 0.7442013\nDK        1        2 0.7080748\nUK        1        2 0.6314596\nI         1        2 0.5137157\nP         2        1 0.6516167\nGR        2        1 0.5745566\nIRL       2        1 0.5153727\n… (13 weitere Zeilen)",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "medoids": {
+      "keys": [
+        "medoids"
+      ],
+      "code": "# pam-konsistente Medoide zu einer fremden Einteilung, hier aus hclust\nhc <- hclust(dist(ruspini), \"average\")\ngrp <- cutree(hc, k = 4)\nmedoids(ruspini, grp)\npam(ruspini, 4)$id.med         # zum Vergleich",
+      "out": "[1] 10 32 52 70\n[1] 10 32 52 70",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "clara": {
+      "keys": [
+        "clara"
+      ],
+      "code": "# 3000 Punkte: clara zieht Stichproben statt n x n Abstände\ncl <- clara(xclara, k = 3, samples = 50, rngR = TRUE, pamLike = TRUE)\ncl\ntable(cl$clustering)\nplot(xclara, col = cl$clustering, pch = \".\")\npoints(cl$medoids, pch = 8, cex = 2.5, lwd = 2)",
+      "out": "Call:\t clara(x = xclara, k = 3, samples = 50, rngR = TRUE, pamLike = TRUE) \nMedoids:\n           V1        V2\n[1,] 11.17125  11.10063\n[2,] 40.83747  60.21198\n[3,] 68.37877 -11.21265\nObjective function:\t 12.73672\nClustering vector: \t int [1:3000] 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 ...\nCluster sizes:\t    \t 900 1148 952 \nBest sample:\n [1]  117  167  222  259  273  294  314  326  494  507  605  839  841  864\n[15]  967 1096 1171 1321 1411 1412 1428 1493 1575 1681 1730 1744 1748 1800\n[29] 1837 1848 1932 1958 1971 2057 2131 2220 2275 2456 2487 2490 2584 2776\n[43] 2855 2892 2900 2940\nAvailable components:\n [1] \"sample\"     \"medoids\"    \"i.med\"      \"clustering\" \"objective\" \n [6] \"clusinfo\"   \"diss\"       \"call\"       \"silinfo\"    \"data\"      \n   1    2    3 \n 900 1148  952 ",
+      "img": "clara.png",
+      "note": null,
+      "secs": 0
+    },
+    "claraobject": {
+      "keys": [
+        "clara.object"
+      ],
+      "code": "cl <- clara(xclara, 3, samples = 50, rngR = TRUE)\nlength(cl$sample)               # Grösse der besten Stichprobe\ncl$i.med                        # Zeilen der Medoide in xclara\ncl$clusinfo                     # letzte Spalte: max_diss / min Medoid-Abstand\ncl$silinfo$avg.width            # nur für die beste Stichprobe",
+      "out": "[1] 46\n[1]  314 1411 2487\n     size max_diss  av_diss isolation\n[1,]  900 38.52877 12.69550 0.6715134\n[2,] 1148 32.89584 12.42541 0.5733376\n[3,]  952 40.73666 13.15109 0.6634087\n[1] 0.7258285",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "fanny": {
+      "keys": [
+        "fanny"
+      ],
+      "code": "fz <- fanny(ruspini, k = 4)\nfz$coeff                        # Dunn: roh und normiert\nround(head(fz$membership), 3)   # Zugehörigkeit je Cluster, Zeilensumme 1\nfanny(ruspini, 4, memb.exp = 1.5)$coeff\nplot(fz, which.plots = 1, main = \"fanny(ruspini, 4)\")",
+      "out": "dunn_coeff normalized \n 0.6237448  0.4983264 \n   [,1]  [,2]  [,3]  [,4]\n1 0.657 0.102 0.091 0.150\n2 0.714 0.093 0.079 0.115\n3 0.760 0.073 0.065 0.102\n4 0.686 0.115 0.090 0.109\n5 0.679 0.088 0.082 0.151\n6 0.798 0.067 0.057 0.078\ndunn_coeff normalized \n 0.9140038  0.8853384 ",
+      "img": "fanny.png",
+      "note": null,
+      "secs": 0
+    },
+    "fannyobject": {
+      "keys": [
+        "fanny.object"
+      ],
+      "code": "fz <- fanny(agriculture, 2)\nround(fz$membership, 2)\nfz$clustering                   # nächste scharfe Einteilung\nfz$k.crisp\nfz$convergence",
+      "out": "    [,1] [,2]\nB   0.90 0.10\nDK  0.85 0.15\nD   0.93 0.07\nGR  0.18 0.82\nE   0.31 0.69\nF   0.90 0.10\nIRL 0.15 0.85\nI   0.73 0.27\nL   0.87 0.13\nNL  0.91 0.09\nP   0.10 0.90\nUK  0.80 0.20\n  B  DK   D  GR   E   F IRL   I   L  NL   P  UK \n  1   1   1   2   2   1   2   1   1   1   2   1 \n[1] 2\niterations  converged      maxit \n        22          1        500 ",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "agnes": {
+      "keys": [
+        "agnes"
+      ],
+      "code": "ag <- agnes(agriculture)        # method = \"average\"\nag\nagnes(agriculture, method = \"ward\")$ac\nagnes(agriculture, method = \"flexible\", par.method = 0.625)$ac\nagnes(agriculture, method = \"gaverage\")$ac   # beta = -0.1\npltree(ag, main = \"agnes(agriculture)\")",
+      "out": "Call:\t agnes(x = agriculture) \nAgglomerative coefficient:  0.7818932 \nOrder of objects:\n [1] B   NL  D   F   UK  DK  L   I   GR  P   E   IRL\nHeight (summary):\n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n  1.649   2.509   4.027   4.966   5.228  14.780 \nAvailable components:\n[1] \"order\"     \"height\"    \"ac\"        \"merge\"     \"diss\"      \"call\"     \n[7] \"method\"    \"order.lab\" \"data\"     \n[1] 0.9091641\n[1] 0.9092853\n[1] 0.8604175",
+      "img": "agnes.png",
+      "note": null,
+      "secs": 0
+    },
+    "agnesobject": {
+      "keys": [
+        "agnes.object"
+      ],
+      "code": "ag <- agnes(agriculture)\nag$order.lab\nround(ag$height, 2)             # Abstände zwischen den Verschmelzungen\nag$merge                        # negativ: einzelne Beobachtung\nag$ac",
+      "out": " [1] \"B\"   \"NL\"  \"D\"   \"F\"   \"UK\"  \"DK\"  \"L\"   \"I\"   \"GR\"  \"P\"   \"E\"   \"IRL\"\n [1]  1.65  2.25  2.77  4.03  4.79  2.22  5.29 14.78  5.16  8.55  3.14\n      [,1] [,2]\n [1,]   -1  -10\n [2,]   -2   -9\n [3,]    1   -3\n [4,]    3   -6\n [5,]   -5   -7\n [6,]    4  -12\n [7,]    6    2\n [8,]   -4  -11\n [9,]    7   -8\n[10,]    8    5\n[11,]    9   10\n[1] 0.7818932",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "coef": {
+      "keys": [
+        "coef"
+      ],
+      "code": "ag <- agnes(agriculture)\ncoef(ag)                        # = ag$ac\nhc <- hclust(dist(agriculture), \"average\")\ncoef(hc)                        # auch für hclust\ncoefHier(ag)",
+      "out": "[1] 0.7818932\n[1] 0.7818932\n[1] 0.7818932",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "ashclust": {
+      "keys": [
+        "as.hclust",
+        "twins.object"
+      ],
+      "code": "ag <- agnes(ruspini)\nhc <- as.hclust(ag)\nclass(hc)\ngrp <- cutree(hc, k = 4)\ntable(grp)\ndg <- as.dendrogram(ag)\nplot(cut(dg, h = 50)$upper, main = \"Obere Äste, Schnitt bei Höhe 50\")",
+      "out": "[1] \"hclust\"\ngrp\n 1  2  3  4 \n20 23 17 15 ",
+      "img": "ashclust.png",
+      "note": null,
+      "secs": 0
+    },
+    "diana": {
+      "keys": [
+        "diana"
+      ],
+      "code": "dv <- diana(agriculture)\ndv\ndv$dc                           # divisiver Koeffizient\ncutree(as.hclust(dv), k = 2)\npltree(dv, main = \"diana(agriculture)\")",
+      "out": "Merge:\n      [,1] [,2]\n [1,]   -1  -10\n [2,]   -2   -9\n [3,]    1   -3\n [4,]   -6   -8\n [5,]   -5   -7\n [6,]    3  -12\n [7,]   -4  -11\n [8,]    6    4\n [9,]    8    2\n[10,]    7    5\n[11,]    9   10\nOrder of objects:\n [1] B   NL  D   UK  F   I   DK  L   GR  P   E   IRL\nHeight:\n [1]  1.649242  2.435159  4.850773  6.723095  2.773085  8.052950  2.220360\n [8] 24.035391  5.162364 12.567418  3.140064\nDivisive coefficient:\n[1] 0.8711062\nAvailable components:\n[1] \"order\"     \"height\"    \"dc\"        \"merge\"     \"diss\"      \"call\"     \n[7] \"order.lab\" \"data\"     \n[1] 0.8711062\n  B  DK   D  GR   E   F IRL   I   L  NL   P  UK \n  1   1   1   2   2   1   2   1   1   1   2   1 ",
+      "img": "diana.png",
+      "note": null,
+      "secs": 0
+    },
+    "mona": {
+      "keys": [
+        "mona"
+      ],
+      "code": "data(animals)\nhead(animals, 3)                # 1 = nein, 2 = ja\nmo <- mona(animals)\nmo\nplot(mo)",
+      "out": "    war fly ver end gro hai\nant   1   1   1   1   2   1\nbee   1   2   1   1   2   2\ncat   2   1   2   1   1   2\nmona(x, ..) fit;  x of dimension 20x6\nBecause of NA's, revised data:\n    war fly ver end gro hai\nant   0   0   0   0   1   0\nbee   0   1   0   0   1   1\ncat   1   0   1   0   0   1\ncpl   0   0   0   0   0   1\nchi   1   0   1   1   1   1\ncow   1   0   1   0   1   1\nduc   1   1   1   0   1   0\neag   1   1   1   1   0   0\nele   1   0   1   1   1   0\nfly   0   1   0   0   0   0\nfro   0   0   1   1   0   0\nher   0   0   1   0   1   0\nlio   1   0   1   1   1   1\nliz   0   0   1   0   0   0\nlob   0   0   0   0   0   0\nman   1   0   1   1   1   1\nrab   1   0   1   0   1   1\nsal   0   0   1   0   0   0\nspi   0   0   0   0   0   1\nwha   1   0   1   1   1   0\nOrder of objects:\n [1] ant cpl spi lob bee fly fro her liz sal cat cow rab chi lio man ele wha\n[19] duc eag\n… (8 weitere Zeilen)",
+      "img": "mona.png",
+      "note": null,
+      "secs": 0
+    },
+    "monaobject": {
+      "keys": [
+        "mona.object"
+      ],
+      "code": "mo <- mona(animals)\nmo$order.lab\nmo$variable                     # Trennvariable je Schritt\nmo$step                         # Trennschritt zwischen den Nachbarn",
+      "out": " [1] \"ant\" \"cpl\" \"spi\" \"lob\" \"bee\" \"fly\" \"fro\" \"her\" \"liz\" \"sal\" \"cat\" \"cow\"\n[13] \"rab\" \"chi\" \"lio\" \"man\" \"ele\" \"wha\" \"duc\" \"eag\"\n [1] \"gro\"  \"NULL\" \"hai\"  \"fly\"  \"gro\"  \"ver\"  \"end\"  \"gro\"  \"NULL\" \"war\" \n[11] \"gro\"  \"NULL\" \"end\"  \"NULL\" \"NULL\" \"hai\"  \"NULL\" \"fly\"  \"end\" \n [1] 4 0 5 3 4 2 3 4 0 1 4 0 3 0 0 4 0 2 3",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "silhouette": {
+      "keys": [
+        "silhouette",
+        "summary.silhouette",
+        "sortSilhouette"
+      ],
+      "code": "pm <- pam(ruspini, 4)\nsi <- silhouette(pm)\nhead(si, 3)                     # cluster, neighbor, sil_width\nsummary(si)\n# Für hierarchische Einteilungen: Gruppen plus Abstände\nhc <- hclust(dist(ruspini), \"average\")\ns2 <- silhouette(cutree(hc, 4), dist(ruspini))\nsummary(s2)$avg.width\nhead(sortSilhouette(s2), 3)",
+      "out": "   cluster neighbor sil_width\n10       1        4 0.8056096\n6        1        4 0.7954977\n9        1        4 0.7923048\nSilhouette of 75 units in 4 clusters from pam(x = ruspini, k = 4) :\n Cluster sizes and average silhouette widths:\n       20        23        17        15 \n0.7262347 0.7548344 0.6691154 0.8042285 \nIndividual silhouette widths:\n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n 0.4196  0.7145  0.7642  0.7377  0.7984  0.8549 \n[1] 0.737657\n   cluster neighbor sil_width\n10       1        4 0.8056096\n6        1        4 0.7954977\n9        1        4 0.7923048",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "plotsilhouette": {
+      "keys": [
+        "plot.silhouette"
+      ],
+      "code": "pm <- pam(ruspini, 4)\nsi <- silhouette(pm)\nplot(si, col = c(\"#257de0\", \"#f47230\", \"#00b894\", \"#6b7570\"), border = NA)",
+      "out": "",
+      "img": "plotsilhouette.png",
+      "note": null,
+      "secs": 0
+    },
+    "partitionobject": {
+      "keys": [
+        "partition.object"
+      ],
+      "code": "# Anzahl Cluster über die mittlere Silhouettenbreite wählen\nk <- 2:8\nw <- sapply(k, function(k) pam(ruspini, k)$silinfo$avg.width)\nround(setNames(w, k), 3)\nk[which.max(w)]\nplot(k, w, type = \"b\", xlab = \"k\", ylab = \"mittlere Silhouettenbreite\")",
+      "out": "    2     3     4     5     6     7     8 \n0.583 0.633 0.738 0.713 0.599 0.488 0.451 \n[1] 4",
+      "img": "partitionobject.png",
+      "note": null,
+      "secs": 0
+    },
+    "clusGap": {
+      "keys": [
+        "clusGap",
+        "print.clusGap",
+        "plot.clusGap"
+      ],
+      "code": "pam1 <- function(x, k) list(cluster = pam(x, k, cluster.only = TRUE))\ng <- clusGap(ruspini, FUNcluster = pam1, K.max = 8, B = 100, verbose = FALSE)\ng\nplot(g, main = \"Gap-Statistik für ruspini\")",
+      "out": "Clustering Gap statistic [\"clusGap\"] from call:\nclusGap(x = ruspini, FUNcluster = pam1, K.max = 8, B = 100, verbose = FALSE)\nB=100 simulated reference sets, k = 1..8; spaceH0=\"scaledPCA\"\n --> Number of clusters (method 'firstSEmax', SE.factor=1): 4\n         logW   E.logW         gap     SE.sim\n[1,] 7.187997 7.138767 -0.04922947 0.04509025\n[2,] 6.628498 6.786402  0.15790380 0.04119253\n[3,] 6.261660 6.569640  0.30798024 0.04209127\n[4,] 5.692736 6.389048  0.69631121 0.04821113\n[5,] 5.580999 6.239291  0.65829246 0.04682446\n[6,] 5.500583 6.116323  0.61573955 0.04835160\n[7,] 5.394195 6.015633  0.62143837 0.04902113\n[8,] 5.320052 5.918434  0.59838165 0.05048244",
+      "img": "clusGap.png",
+      "note": null,
+      "secs": 0.7
+    },
+    "maxSE": {
+      "keys": [
+        "maxSE"
+      ],
+      "code": "# Werte aus dem Beispiel der Hilfeseite\nfk <- c(2, 3, 5, 4, 7, 8, 5, 4)\nsk <- c(1, 1, 2, 1, 1, 3, 1, 1) / 2\nmets <- eval(formals(maxSE)$method)\nsapply(mets, function(M) maxSE(fk, sk, method = M))\nmaxSE(fk, sk, SE.factor = 2)",
+      "out": "   firstSEmax Tibs2001SEmax   globalSEmax      firstmax     globalmax \n            3             3             5             3             6 \n[1] 2",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "plotpartition": {
+      "keys": [
+        "plot.partition"
+      ],
+      "code": "pm <- pam(ruspini, 4)\nplot(pm, which.plots = 2)       # 1 = clusplot, 2 = Silhouette",
+      "out": "",
+      "img": "plotpartition.png",
+      "note": null,
+      "secs": 0
+    },
+    "clusplot": {
+      "keys": [
+        "clusplot"
+      ],
+      "code": "pm <- pam(ruspini, 4)\nclusplot(pm, color = TRUE, shade = TRUE, labels = 4, lines = 0)",
+      "out": "",
+      "img": "clusplot.png",
+      "note": null,
+      "secs": 0
+    },
+    "clusplotdefault": {
+      "keys": [
+        "clusplot.default"
+      ],
+      "code": "# Beliebige Einteilung, hier kmeans, auf die ersten zwei Hauptkomponenten\nx <- scale(votes.repub[, 25:31])\nx[is.na(x)] <- 0\nkm <- kmeans(x, 3, nstart = 20)\nclusplot(x, km$cluster, color = TRUE, labels = 4, lines = 0,\n         main = \"kmeans auf votes.repub (1960 bis 1976)\")",
+      "out": "",
+      "img": "clusplotdefault.png",
+      "note": null,
+      "secs": 0.1
+    },
+    "plotagnes": {
+      "keys": [
+        "plot.agnes"
+      ],
+      "code": "ag <- agnes(agriculture)\nplot(ag, which.plots = 1)       # 1 = Banner, 2 = Baum",
+      "out": "",
+      "img": "plotagnes.png",
+      "note": null,
+      "secs": 0
+    },
+    "plotdiana": {
+      "keys": [
+        "plot.diana"
+      ],
+      "code": "dv <- diana(agriculture)\nplot(dv, which.plots = 1)",
+      "out": "",
+      "img": "plotdiana.png",
+      "note": null,
+      "secs": 0
+    },
+    "plotmona": {
+      "keys": [
+        "plot.mona"
+      ],
+      "code": "plot(mona(animals))",
+      "out": "",
+      "img": "plotmona.png",
+      "note": null,
+      "secs": 0
+    },
+    "pltree": {
+      "keys": [
+        "pltree"
+      ],
+      "code": "ag <- agnes(agriculture, method = \"ward\")\npltree(ag, hang = -1, main = \"Ward, agriculture\")\nrect.hclust(as.hclust(ag), k = 2, border = \"#c2410c\")",
+      "out": "",
+      "img": "pltree.png",
+      "note": null,
+      "secs": 0
+    },
+    "bannerplot": {
+      "keys": [
+        "bannerplot"
+      ],
+      "code": "ag <- agnes(agriculture)\nbannerplot(ag, main = \"Banner agnes(agriculture)\")",
+      "out": "",
+      "img": "bannerplot.png",
+      "note": null,
+      "secs": 0
+    },
+    "ellipsoidhull": {
+      "keys": [
+        "ellipsoidhull"
+      ],
+      "code": "x <- as.matrix(ruspini[pam(ruspini, 4)$clustering == 1, ])\ne <- ellipsoidhull(x)\ne\np <- predict(e)                 # Punkte auf dem Rand\nplot(p, type = \"l\", col = \"#b0307e\", lwd = 2, asp = 1, xlab = \"x\", ylab = \"y\")\npoints(x)\npoints(rbind(e$loc), pch = 3, cex = 2)",
+      "out": "'ellipsoid' in 2 dimensions:\n center = ( 18.000 67.771 ); squared ave.radius d^2 =  2 \n and shape matrix =\n         x        y\nx 165.8573   9.4935\ny   9.4935 237.9629\n  hence, area  =  1246.8 ",
+      "img": "ellipsoidhull.png",
+      "note": null,
+      "secs": 0.1
+    },
+    "predictellipsoid": {
+      "keys": [
+        "predict.ellipsoid",
+        "ellipsoidPoints"
+      ],
+      "code": "e <- ellipsoidhull(as.matrix(agriculture))\np <- predict(e, n.out = 100)\ndim(p)\nplot(p, type = \"l\", col = \"#b0307e\", lwd = 2, asp = 1,\n     xlab = \"BSP pro Kopf\", ylab = \"% in der Landwirtschaft\")\ntext(agriculture, labels = rownames(agriculture), cex = 0.8)",
+      "out": "[1] 200   2",
+      "img": "predictellipsoid.png",
+      "note": null,
+      "secs": 0
+    },
+    "volume": {
+      "keys": [
+        "volume"
+      ],
+      "code": "e <- ellipsoidhull(as.matrix(agriculture))\nvolume(e)                       # Fläche in 2D\nvolume(e, log = TRUE)",
+      "out": "[1] 208.6034\n[1] 5.340435",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "agriculture": {
+      "keys": [
+        "agriculture"
+      ],
+      "code": "data(agriculture)\nstr(agriculture)\nplot(agriculture, xlab = \"BSP pro Kopf\", ylab = \"% in der Landwirtschaft\")\ntext(agriculture, labels = rownames(agriculture), pos = 3)",
+      "out": "'data.frame':\t12 obs. of  2 variables:\n $ x: num  16.8 21.3 18.7 5.9 11.4 17.8 10.9 16.6 21 16.4 ...\n $ y: num  2.7 5.7 3.5 22.2 10.9 6 14 8.5 3.5 4.3 ...",
+      "img": "agriculture.png",
+      "note": null,
+      "secs": 0
+    },
+    "animals": {
+      "keys": [
+        "animals"
+      ],
+      "code": "str(animals)\nsummary(animals)",
+      "out": "'data.frame':\t20 obs. of  6 variables:\n $ war: int  1 1 2 1 2 2 2 2 2 1 ...\n $ fly: int  1 2 1 1 1 1 2 2 1 2 ...\n $ ver: int  1 1 2 1 2 2 2 2 2 1 ...\n $ end: int  1 1 1 1 2 1 1 2 2 1 ...\n $ gro: int  2 2 1 1 2 2 2 1 2 1 ...\n $ hai: int  1 2 2 2 2 2 1 1 1 1 ...\n      war           fly           ver           end             gro       \n Min.   :1.0   Min.   :1.0   Min.   :1.0   Min.   :1.000   Min.   :1.000  \n 1st Qu.:1.0   1st Qu.:1.0   1st Qu.:1.0   1st Qu.:1.000   1st Qu.:1.000  \n Median :1.5   Median :1.0   Median :2.0   Median :1.000   Median :2.000  \n Mean   :1.5   Mean   :1.2   Mean   :1.7   Mean   :1.333   Mean   :1.647  \n 3rd Qu.:2.0   3rd Qu.:1.0   3rd Qu.:2.0   3rd Qu.:2.000   3rd Qu.:2.000  \n Max.   :2.0   Max.   :2.0   Max.   :2.0   Max.   :2.000   Max.   :2.000  \n                                           NA's   :2       NA's   :3      \n      hai      \n Min.   :1.00  \n 1st Qu.:1.00  \n Median :1.00  \n Mean   :1.45  \n 3rd Qu.:2.00  \n Max.   :2.00  ",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "chorSub": {
+      "keys": [
+        "chorSub"
+      ],
+      "code": "str(chorSub)",
+      "out": " int [1:61, 1:10] 101 50 5 -40 -13 -49 44 285 4 -48 ...\n - attr(*, \"dimnames\")=List of 2\n  ..$ : chr [1:61] \"190\" \"191\" \"192\" \"193\" ...\n  ..$ : chr [1:10] \"Al\" \"Ca\" \"Fe\" \"K\" ...",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "flower": {
+      "keys": [
+        "flower"
+      ],
+      "code": "str(flower)",
+      "out": "'data.frame':\t18 obs. of  8 variables:\n $ V1: Factor w/ 2 levels \"0\",\"1\": 1 2 1 1 1 1 1 1 2 2 ...\n $ V2: Factor w/ 2 levels \"0\",\"1\": 2 1 2 1 2 2 1 1 2 2 ...\n $ V3: Factor w/ 2 levels \"0\",\"1\": 2 1 1 2 1 1 1 2 1 1 ...\n $ V4: Factor w/ 5 levels \"1\",\"2\",\"3\",\"4\",..: 4 2 3 4 5 4 4 2 3 5 ...\n $ V5: Ord.factor w/ 3 levels \"1\"<\"2\"<\"3\": 3 1 3 2 2 3 3 2 1 2 ...\n $ V6: Ord.factor w/ 18 levels \"1\"<\"2\"<\"3\"<\"4\"<..: 15 3 1 16 2 12 13 7 4 14 ...\n $ V7: num  25 150 150 125 20 50 40 100 25 100 ...\n $ V8: num  15 50 50 50 15 40 20 15 15 60 ...",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "plantTraits": {
+      "keys": [
+        "plantTraits"
+      ],
+      "code": "dim(plantTraits)\ntable(sapply(plantTraits, function(v) class(v)[1]))",
+      "out": "[1] 136  31\n factor integer numeric ordered \n     20       1       2       8 ",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "pluton": {
+      "keys": [
+        "pluton"
+      ],
+      "code": "str(pluton)",
+      "out": "'data.frame':\t45 obs. of  4 variables:\n $ Pu238: num  0.126 0.133 0.127 0.156 0.503 ...\n $ Pu239: num  75.8 75.5 75.2 78.9 73.3 ...\n $ Pu240: num  21.2 21.4 21.7 18.4 20.2 ...\n $ Pu241: num  2.18 2.24 2.31 1.91 4.13 ...",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "ruspini": {
+      "keys": [
+        "ruspini"
+      ],
+      "code": "str(ruspini)\nplot(ruspini)",
+      "out": "'data.frame':\t75 obs. of  2 variables:\n $ x: int  4 5 10 9 13 13 12 15 18 19 ...\n $ y: int  53 63 59 77 49 69 88 75 61 65 ...",
+      "img": "ruspini.png",
+      "note": null,
+      "secs": 0
+    },
+    "votesrepub": {
+      "keys": [
+        "votes.repub"
+      ],
+      "code": "dim(votes.repub)\nvotes.repub[1:4, c(\"X1856\", \"X1976\")]",
+      "out": "[1] 50 31\n         X1856 X1976\nAlabama     NA 43.48\nAlaska      NA 62.91\nArizona     NA 58.62\nArkansas    NA 34.97",
+      "img": null,
+      "note": null,
+      "secs": 0
+    },
+    "xclara": {
+      "keys": [
+        "xclara"
+      ],
+      "code": "dim(xclara)\nplot(xclara, pch = \".\")",
+      "out": "[1] 3000    2",
+      "img": "xclara.png",
+      "note": null,
+      "secs": 0
+    }
+  }
+}

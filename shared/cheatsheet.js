@@ -42,6 +42,18 @@ const ICONS = `<symbol id="i-file" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5
 <symbol id="i-model" viewBox="0 0 24 24"><path d="M3 3v18h18" fill="none" stroke="currentColor" stroke-width="1.5"/><g fill="currentColor"><circle cx="7" cy="16" r="1.4"/><circle cx="10" cy="14.5" r="1.4"/><circle cx="12" cy="11" r="1.4"/><circle cx="16" cy="9" r="1.4"/><circle cx="19" cy="6" r="1.4"/></g><path d="M5 18L21 5" style="stroke:var(--c)" stroke-width="2"/></symbol>
 <symbol id="i-hill" viewBox="0 0 24 24"><path d="M1 20l7-11 4 5 4-8 7 14z" style="fill:var(--c)" opacity=".4"/><path d="M1 20l7-11 4 5 4-8 7 14z" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
 <symbol id="i-index" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM12 3v18M3 12h18M16.5 12v9M12 16.5h9" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="12" y="16.5" width="4.5" height="4.5" style="fill:var(--c)"/></symbol>
+<symbol id="i-dmat" viewBox="0 0 24 24"><rect x="3.7" y="15.7" width="4.6" height="4.6" style="fill:var(--c)"/><rect x="9.7" y="15.7" width="4.6" height="4.6" style="fill:var(--c)" opacity=".45"/><rect x="3.7" y="9.7" width="4.6" height="4.6" style="fill:var(--c)" opacity=".7"/><path d="M3 3v18h18zM3 9h6v12M3 15h12v6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+<symbol id="i-medoid" viewBox="0 0 24 24"><path d="M12 12L4.5 6.5M12 12L6 19M12 12l6.5-7.5M12 12l7 6M12 12v8.5" stroke="currentColor" stroke-width="1.1" opacity=".55"/><g fill="currentColor"><circle cx="4.5" cy="6.5" r="1.7"/><circle cx="6" cy="19" r="1.7"/><circle cx="18.5" cy="4.5" r="1.7"/><circle cx="19" cy="18" r="1.7"/><circle cx="12" cy="20.5" r="1.7"/></g><rect x="9" y="9" width="6" height="6" transform="rotate(45 12 12)" style="fill:var(--c)"/></symbol>
+<symbol id="i-part" viewBox="0 0 24 24"><circle cx="7.5" cy="8" r="5.6" fill="none" style="stroke:var(--c)" stroke-width="1.9"/><circle cx="16.5" cy="16" r="5.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.2 1.8"/><g fill="currentColor"><circle cx="6" cy="7" r="1.4"/><circle cx="9.2" cy="8.6" r="1.4"/><circle cx="6.8" cy="10.6" r="1.4"/><circle cx="15" cy="15" r="1.4"/><circle cx="18.2" cy="16.6" r="1.4"/><circle cx="15.8" cy="18.6" r="1.4"/></g></symbol>
+<symbol id="i-fuzzy" viewBox="0 0 24 24"><circle cx="9" cy="12" r="7" style="fill:var(--c)" opacity=".28"/><circle cx="9" cy="12" r="7" fill="none" style="stroke:var(--c)" stroke-width="1.7"/><circle cx="15" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.2 1.8"/><circle cx="12" cy="12" r="2" fill="currentColor"/></symbol>
+<symbol id="i-tree" viewBox="0 0 24 24"><path d="M4 21v-6h4v6M6 15v-5h7v11M9.5 10V4H19v17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><g style="fill:var(--c)"><circle cx="4" cy="21" r="1.9"/><circle cx="8" cy="21" r="1.9"/><circle cx="13" cy="21" r="1.9"/><circle cx="19" cy="21" r="1.9"/></g></symbol>
+<symbol id="i-cut" viewBox="0 0 24 24"><path d="M4 21v-6h4v6M6 15v-5h7v11M9.5 10V4H19v17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M1.5 12.5h21" style="stroke:var(--c)" stroke-width="2.2" stroke-dasharray="3 2"/></symbol>
+<symbol id="i-split" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9.5L6.5 14M14 9.5l3.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="18" r="3.6" style="fill:var(--c)"/><circle cx="18" cy="18" r="3.6" style="fill:var(--c)" opacity=".5"/></symbol>
+<symbol id="i-bin" viewBox="0 0 24 24"><g style="fill:var(--c)"><rect x="3" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="9" y="9" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/><rect x="9" y="15" width="6" height="6"/></g><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+<symbol id="i-sil" viewBox="0 0 24 24"><g style="fill:var(--c)"><rect x="8" y="3" width="13.5" height="3.2"/><rect x="8" y="7.4" width="11" height="3.2"/><rect x="8" y="11.8" width="7.5" height="3.2"/></g><rect x="4" y="16.2" width="4" height="3.2" fill="currentColor" opacity=".55"/><path d="M8 1.5v21" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="i-gap" viewBox="0 0 24 24"><path d="M3 2v19h19" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5 17.5l4-6 4-5.5 4 1.2 4 .8" fill="none" style="stroke:var(--c)" stroke-width="2.1" stroke-linejoin="round"/><path d="M13 2.5v7M11.4 2.5h3.2M11.4 9.5h3.2" stroke="currentColor" stroke-width="1.3"/></symbol>
+<symbol id="i-ell" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5.6" transform="rotate(-32 12 12)" fill="none" style="stroke:var(--c)" stroke-width="2"/><g fill="currentColor"><circle cx="7" cy="16" r="1.4"/><circle cx="10" cy="12.5" r="1.4"/><circle cx="13" cy="11" r="1.4"/><circle cx="16.5" cy="7.5" r="1.4"/><circle cx="12" cy="14.5" r="1.4"/></g></symbol>
+<symbol id="i-banner" viewBox="0 0 24 24"><g style="fill:var(--c)"><rect x="10" y="3" width="12" height="3.4"/><rect x="5" y="7.4" width="17" height="3.4"/><rect x="15" y="11.8" width="7" height="3.4"/><rect x="8" y="16.2" width="14" height="3.4"/></g><path d="M2 2v19.5h20" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
 <symbol id="m-dots" viewBox="0 0 80 60"><g fill="currentColor" opacity=".55"><circle cx="8" cy="10" r="1.6"/><circle cx="20" cy="6" r="1.6"/><circle cx="33" cy="12" r="1.6"/><circle cx="47" cy="7" r="1.6"/><circle cx="61" cy="11" r="1.6"/><circle cx="73" cy="6" r="1.6"/><circle cx="12" cy="24" r="1.6"/><circle cx="26" cy="29" r="1.6"/><circle cx="40" cy="22" r="1.6"/><circle cx="54" cy="28" r="1.6"/><circle cx="69" cy="23" r="1.6"/><circle cx="6" cy="40" r="1.6"/><circle cx="19" cy="45" r="1.6"/><circle cx="34" cy="38" r="1.6"/><circle cx="48" cy="46" r="1.6"/><circle cx="62" cy="39" r="1.6"/><circle cx="75" cy="44" r="1.6"/><circle cx="13" cy="54" r="1.6"/><circle cx="28" cy="55" r="1.6"/><circle cx="43" cy="53" r="1.6"/><circle cx="58" cy="55" r="1.6"/><circle cx="71" cy="53" r="1.6"/></g></symbol>`;
 document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + ICONS + '</defs></svg>');
 
@@ -142,19 +154,21 @@ if (q) {
 }
 
 /* Funktionsfenster: Klick auf einen Referenz-Link öffnet Beispiel, Ausgabe und Links.
-   Daten: <script type="application/json" id="fndata">{"meta":{...},"ex":{...},"fn":{...}}</script> */
+   Daten: <script type="application/json" id="fndata">{"meta":{...},"ex":{...},"fn":{...}}</script>
+   Schlüssel = Linktext ohne Klammern. Gleicher Linktext für verschiedene Funktionen (z.B. plot, summary):
+   eigenen Schlüssel mit data-k setzen, etwa <a href="…plot.agnes" data-k="plot.agnes">plot</a>. */
 let data = null;
 try { data = JSON.parse(($('#fndata') || {}).textContent || 'null'); } catch (e) {}
 const dlg = $('#fx');
 if (data && data.meta && data.meta.ref) {
   const M = data.meta.ref;
-  const keyOf = a => { const c = a.querySelector('code'); const t = (c || a).textContent.trim(); return t.replace(/\(.*$/s, '').trim(); };
+  const keyOf = a => { if (a.dataset.k) return a.dataset.k; const c = a.querySelector('code'); const t = (c || a).textContent.trim(); return t.replace(/\(.*$/s, '').trim(); };
   const rel = {};
   for (const a of document.querySelectorAll('main a[href^="' + M + '"]')) { const an = a.getAttribute('href').slice(M.length), k = keyOf(a); (rel[an] = rel[an] || []); if (!rel[an].includes(k)) rel[an].push(k); }
   const lookup = k => data.fn[k] || data.fn[k.replace(/\[.*$/, '[1:100]')];
   const show = (k, an, desc, sec) => {
     const f = lookup(k), e = data.ex[f.ex], m = data.meta;
-    $('#fxt').textContent = /^[A-Za-z.][\w.]*$/.test(k) && !/^\.std/.test(k) ? k + '()' : k;
+    $('#fxt').textContent = !f.nf && /^[A-Za-z.][\w.]*$/.test(k) && !/^\.std/.test(k) ? k + '()' : k;
     $('#fxd').textContent = desc || ''; $('#fxd').hidden = !desc;
     $('#fxcode').textContent = e.code;
     const out = $('#fxout'), note = $('#fxnote'), img = $('#fximg'), cap = $('#fxcap');
@@ -168,7 +182,7 @@ if (data && data.meta && data.meta.ref) {
     $('#fxbookh').textContent = m.bookName ? 'Im ' + m.bookName : 'Im Buch';
     const b = f.book; let h = '';
     if (b) h = `<a class="fl" href="${esc(b.url)}"><b>${b.ch ? 'Kapitel ' + esc(b.ch) + ': ' : ''}${esc(b.cht)} ↗</b><span>${b.sec ? 'Abschnitt: ' + esc(b.sec) : 'Kapitelanfang'}</span></a>` + (f.bnote ? `<p>${esc(f.bnote)}</p>` : '');
-    else { h = '<p>Dort nicht behandelt.</p>'; const bl = sec && sec.querySelector('header a[href]'); if (bl) h += `<a class="fl" href="${esc(bl.href)}"><b>Kapitel zum Thema ↗</b><span>${esc(bl.textContent.replace(' ↗', ''))}</span></a>`; }
+    else { h = '<p>' + esc(m.bookMiss || 'Dort nicht behandelt.') + '</p>'; const bl = sec && sec.querySelector('header a[href]'); if (bl) h += `<a class="fl" href="${esc(bl.href)}"><b>Kapitel zum Thema ↗</b><span>${esc(bl.textContent.replace(' ↗', ''))}</span></a>`; }
     $('#fxbook').innerHTML = h;
     const others = (rel[an] || []).filter(x => x !== k && lookup(x));
     $('#fxrelw').hidden = !others.length;

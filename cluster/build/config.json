@@ -1,0 +1,230 @@
+{
+ "_hinweis": "Konfiguration für die Werkzeuge in ../../tools. Felder: siehe ../../README.md",
+ "title": "cluster Cheatsheet",
+ "description": "Clusteranalyse in R mit dem Paket cluster: Unähnlichkeiten, Partitionen, Hierarchien, Güte und Grafiken.",
+ "language": "r",
+ "package": "cluster",
+ "color": "#0b7477",
+ "setup": "library(cluster)",
+ "foot": "Läuft mit den Beispieldaten des Pakets.",
+ "ref": "https://www.rdocumentation.org/packages/cluster/versions/2.1.8.3/topics/",
+ "refText": "Hilfeseite «{a}» auf rdocumentation.org",
+ "runner": {
+  "hidden_setup": [],
+  "drop_lines": [],
+  "width": 720,
+  "height": 460
+ },
+ "book": {
+  "name": "Buch «Finding Groups in Data»",
+  "base": "https://doi.org/10.1002/9780470316801.",
+  "numbered": false,
+  "pages": [],
+  "home": {},
+  "extra_keys": [],
+  "missing": "Die Hilfeseite nennt dafür kein Kapitel des Buchs.",
+  "override": {
+   "daisy": [
+    "ch1",
+    "1",
+    "Introduction",
+    ""
+   ],
+   "dissimilarity.object": [
+    "ch1",
+    "1",
+    "Introduction",
+    ""
+   ],
+   "summary.dissimilarity": [
+    "ch1",
+    "1",
+    "Introduction",
+    ""
+   ],
+   "pam": [
+    "ch2",
+    "2",
+    "Partitioning Around Medoids (Program PAM)",
+    ""
+   ],
+   "pam.object": [
+    "ch2",
+    "2",
+    "Partitioning Around Medoids (Program PAM)",
+    ""
+   ],
+   "print.pam": [
+    "ch2",
+    "2",
+    "Partitioning Around Medoids (Program PAM)",
+    ""
+   ],
+   "summary.pam": [
+    "ch2",
+    "2",
+    "Partitioning Around Medoids (Program PAM)",
+    ""
+   ],
+   "silhouette": [
+    "ch2",
+    "2",
+    "Partitioning Around Medoids (Program PAM)",
+    ""
+   ],
+   "summary.silhouette": [
+    "ch2",
+    "2",
+    "Partitioning Around Medoids (Program PAM)",
+    ""
+   ],
+   "plot.silhouette": [
+    "ch2",
+    "2",
+    "Partitioning Around Medoids (Program PAM)",
+    ""
+   ],
+   "plot.partition": [
+    "ch2",
+    "2",
+    "Partitioning Around Medoids (Program PAM)",
+    ""
+   ],
+   "partition.object": [
+    "ch2",
+    "2",
+    "Partitioning Around Medoids (Program PAM)",
+    ""
+   ],
+   "clara": [
+    "ch3",
+    "3",
+    "Clustering Large Applications (Program CLARA)",
+    ""
+   ],
+   "clara.object": [
+    "ch3",
+    "3",
+    "Clustering Large Applications (Program CLARA)",
+    ""
+   ],
+   "fanny": [
+    "ch4",
+    "4",
+    "Fuzzy Analysis (Program FANNY)",
+    ""
+   ],
+   "fanny.object": [
+    "ch4",
+    "4",
+    "Fuzzy Analysis (Program FANNY)",
+    ""
+   ],
+   "agnes": [
+    "ch5",
+    "5",
+    "Agglomerative Nesting (Program AGNES)",
+    ""
+   ],
+   "agnes.object": [
+    "ch5",
+    "5",
+    "Agglomerative Nesting (Program AGNES)",
+    ""
+   ],
+   "plot.agnes": [
+    "ch5",
+    "5",
+    "Agglomerative Nesting (Program AGNES)",
+    ""
+   ],
+   "bannerplot": [
+    "ch5",
+    "5",
+    "Agglomerative Nesting (Program AGNES)",
+    ""
+   ],
+   "coef": [
+    "ch5",
+    "5",
+    "Agglomerative Nesting (Program AGNES)",
+    ""
+   ],
+   "diana": [
+    "ch6",
+    "6",
+    "Divisive Analysis (Program DIANA)",
+    ""
+   ],
+   "plot.diana": [
+    "ch6",
+    "6",
+    "Divisive Analysis (Program DIANA)",
+    ""
+   ],
+   "mona": [
+    "ch7",
+    "7",
+    "Monothetic Analysis (Program MONA)",
+    ""
+   ],
+   "mona.object": [
+    "ch7",
+    "7",
+    "Monothetic Analysis (Program MONA)",
+    ""
+   ],
+   "plot.mona": [
+    "ch7",
+    "7",
+    "Monothetic Analysis (Program MONA)",
+    ""
+   ]
+  },
+  "notes": {
+   "daisy": "Laut Hilfeseite ist die Originalversion von daisy in Kapitel 1 beschrieben. Gower für reine Zahlen und weights kamen später dazu.",
+   "dissimilarity.object": "Kapitelangabe aus der Hilfeseite «daisy».",
+   "summary.dissimilarity": "Kapitelangabe aus der Hilfeseite «daisy».",
+   "pam.object": "Kapitelangabe aus der Hilfeseite «pam».",
+   "print.pam": "Kapitelangabe aus der Hilfeseite «pam».",
+   "summary.pam": "Kapitelangabe aus der Hilfeseite «pam».",
+   "pam": "Das Buch beschreibt build und swap. Die Varianten FastPAM und FasterPAM sind neuer.",
+   "silhouette": "Die Hilfeseite nennt Kapitel 2 und Rousseeuw (1987).",
+   "summary.silhouette": "Die Hilfeseite nennt Kapitel 2 und Rousseeuw (1987).",
+   "plot.silhouette": "Die Hilfeseite nennt Kapitel 2 und Rousseeuw (1987).",
+   "plot.partition": "Kapitel 2 für das Silhouettendiagramm; clusplot nach Pison et al. (1999).",
+   "partition.object": "Kapitelangabe aus den Hilfeseiten «pam» und «silhouette».",
+   "clara": "Im Buch noch ohne rngR, pamLike, correct.d und metric = \"jaccard\".",
+   "clara.object": "Kapitelangabe aus der Hilfeseite «clara».",
+   "fanny": "Im Buch ist memb.exp fest gleich 2.",
+   "fanny.object": "Kapitelangabe aus der Hilfeseite «fanny».",
+   "agnes": "method = \"gaverage\" ist neuer als das Buch.",
+   "agnes.object": "Kapitelangabe aus der Hilfeseite «agnes».",
+   "bannerplot": "Kapitelangabe aus der Hilfeseite «plot.agnes».",
+   "coef": "Agglomerativer Koeffizient nach Kaufman und Rousseeuw; Kapitelangabe aus der Hilfeseite «agnes».",
+   "mona.object": "Kapitelangabe aus der Hilfeseite «mona»."
+  }
+ },
+ "aliases": {
+  "coef.hclust": "coef"
+ },
+ "d3": [],
+ "nonfun": [
+  "pam.object",
+  "clara.object",
+  "fanny.object",
+  "agnes.object",
+  "mona.object",
+  "dissimilarity.object",
+  "partition.object",
+  "agriculture",
+  "animals",
+  "chorSub",
+  "flower",
+  "plantTraits",
+  "pluton",
+  "ruspini",
+  "votes.repub",
+  "xclara"
+ ]
+}

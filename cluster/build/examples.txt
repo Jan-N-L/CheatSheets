@@ -1,0 +1,278 @@
+### daisy
+# Unähnlichkeiten zwischen den Zeilen (12 EU-Länder, 2 Variablen)
+d <- daisy(agriculture)              # Standard: euklidisch
+round(as.matrix(d)[1:4, 1:4], 2)
+daisy(agriculture, metric = "manhattan", stand = TRUE)[1:3]
+# Gemischte Typen: Gower wird automatisch gewählt
+dg <- daisy(flower, type = list(asymm = 3, ordratio = 7))
+attr(dg, "Metric")
+attr(dg, "Types")
+
+### dissimilarity.object
+d <- daisy(flower)
+attributes(d)[c("Size", "Metric", "Types")]
+n <- attr(d, "Size")
+# d(i, j) für i < j liegt an Stelle n*(i-1) - i*(i-1)/2 + j-i
+i <- 1; j <- 2
+d[n*(i-1) - i*(i-1)/2 + j-i]
+as.matrix(d)[i, j]
+
+### summary.dissimilarity, print.dissimilarity
+d <- daisy(flower)
+summary(d)
+print(daisy(agriculture), digits = 3)
+
+### sizeDiss
+d <- dist(ruspini)
+length(d)              # n(n-1)/2 Werte
+sizeDiss(d)            # zurück zu n
+sizeDiss(1:10)         # passt zu keinem n: NA
+
+### lower.to.upper.tri.inds, upper.to.lower.tri.inds
+m <- matrix(0, 4, 4)
+m[lower.tri(m)] <- 1:6           # spaltenweise unteres Dreieck
+m
+lower.to.upper.tri.inds(4)       # Umordnung für das obere Dreieck
+upper.to.lower.tri.inds(4)
+
+### pam
+pm <- pam(ruspini, k = 4)
+pm
+# Mit Unähnlichkeiten statt Messwerten
+pam(daisy(ruspini, metric = "manhattan"), k = 4, cluster.only = TRUE)[1:12]
+# FasterPAM: zufälliger Start, schneller Swap
+pf <- pam(ruspini, 4, variant = "faster")
+table(pm$clustering, pf$clustering)
+plot(ruspini, col = pm$clustering, pch = pm$clustering)
+points(pm$medoids, pch = 8, cex = 2.5, lwd = 2)
+
+### pam.object
+pm <- pam(ruspini, 4)
+pm$id.med                      # Zeilennummern der Medoide
+pm$medoids                     # ihre Koordinaten
+table(pm$clustering)
+pm$clusinfo                    # Grösse, max/mittl. Abstand, Durchmesser, Separation
+pm$isolation                   # L- oder L*-Cluster?
+pm$objective                   # Zielfunktion nach build und swap
+
+### print.pam, summary.pam
+pm <- pam(agriculture, 2)
+summary(pm)
+
+### medoids
+# pam-konsistente Medoide zu einer fremden Einteilung, hier aus hclust
+hc <- hclust(dist(ruspini), "average")
+grp <- cutree(hc, k = 4)
+medoids(ruspini, grp)
+pam(ruspini, 4)$id.med         # zum Vergleich
+
+### clara
+# 3000 Punkte: clara zieht Stichproben statt n x n Abstände
+cl <- clara(xclara, k = 3, samples = 50, rngR = TRUE, pamLike = TRUE)
+cl
+table(cl$clustering)
+plot(xclara, col = cl$clustering, pch = ".")
+points(cl$medoids, pch = 8, cex = 2.5, lwd = 2)
+
+### clara.object
+cl <- clara(xclara, 3, samples = 50, rngR = TRUE)
+length(cl$sample)               # Grösse der besten Stichprobe
+cl$i.med                        # Zeilen der Medoide in xclara
+cl$clusinfo                     # letzte Spalte: max_diss / min Medoid-Abstand
+cl$silinfo$avg.width            # nur für die beste Stichprobe
+
+### fanny
+fz <- fanny(ruspini, k = 4)
+fz$coeff                        # Dunn: roh und normiert
+round(head(fz$membership), 3)   # Zugehörigkeit je Cluster, Zeilensumme 1
+fanny(ruspini, 4, memb.exp = 1.5)$coeff
+plot(fz, which.plots = 1, main = "fanny(ruspini, 4)")
+
+### fanny.object
+fz <- fanny(agriculture, 2)
+round(fz$membership, 2)
+fz$clustering                   # nächste scharfe Einteilung
+fz$k.crisp
+fz$convergence
+
+### agnes
+ag <- agnes(agriculture)        # method = "average"
+ag
+agnes(agriculture, method = "ward")$ac
+agnes(agriculture, method = "flexible", par.method = 0.625)$ac
+agnes(agriculture, method = "gaverage")$ac   # beta = -0.1
+pltree(ag, main = "agnes(agriculture)")
+
+### agnes.object
+ag <- agnes(agriculture)
+ag$order.lab
+round(ag$height, 2)             # Abstände zwischen den Verschmelzungen
+ag$merge                        # negativ: einzelne Beobachtung
+ag$ac
+
+### coef
+ag <- agnes(agriculture)
+coef(ag)                        # = ag$ac
+hc <- hclust(dist(agriculture), "average")
+coef(hc)                        # auch für hclust
+coefHier(ag)
+
+### as.hclust, twins.object
+ag <- agnes(ruspini)
+hc <- as.hclust(ag)
+class(hc)
+grp <- cutree(hc, k = 4)
+table(grp)
+dg <- as.dendrogram(ag)
+plot(cut(dg, h = 50)$upper, main = "Obere Äste, Schnitt bei Höhe 50")
+
+### diana
+dv <- diana(agriculture)
+dv
+dv$dc                           # divisiver Koeffizient
+cutree(as.hclust(dv), k = 2)
+pltree(dv, main = "diana(agriculture)")
+
+### mona
+data(animals)
+head(animals, 3)                # 1 = nein, 2 = ja
+mo <- mona(animals)
+mo
+plot(mo)
+
+### mona.object
+mo <- mona(animals)
+mo$order.lab
+mo$variable                     # Trennvariable je Schritt
+mo$step                         # Trennschritt zwischen den Nachbarn
+
+### silhouette, summary.silhouette, sortSilhouette
+pm <- pam(ruspini, 4)
+si <- silhouette(pm)
+head(si, 3)                     # cluster, neighbor, sil_width
+summary(si)
+# Für hierarchische Einteilungen: Gruppen plus Abstände
+hc <- hclust(dist(ruspini), "average")
+s2 <- silhouette(cutree(hc, 4), dist(ruspini))
+summary(s2)$avg.width
+head(sortSilhouette(s2), 3)
+
+### plot.silhouette
+pm <- pam(ruspini, 4)
+si <- silhouette(pm)
+plot(si, col = c("#257de0", "#f47230", "#00b894", "#6b7570"), border = NA)
+
+### partition.object
+# Anzahl Cluster über die mittlere Silhouettenbreite wählen
+k <- 2:8
+w <- sapply(k, function(k) pam(ruspini, k)$silinfo$avg.width)
+round(setNames(w, k), 3)
+k[which.max(w)]
+plot(k, w, type = "b", xlab = "k", ylab = "mittlere Silhouettenbreite")
+
+### clusGap, print.clusGap, plot.clusGap
+pam1 <- function(x, k) list(cluster = pam(x, k, cluster.only = TRUE))
+g <- clusGap(ruspini, FUNcluster = pam1, K.max = 8, B = 100, verbose = FALSE)
+g
+plot(g, main = "Gap-Statistik für ruspini")
+
+### maxSE
+# Werte aus dem Beispiel der Hilfeseite
+fk <- c(2, 3, 5, 4, 7, 8, 5, 4)
+sk <- c(1, 1, 2, 1, 1, 3, 1, 1) / 2
+mets <- eval(formals(maxSE)$method)
+sapply(mets, function(M) maxSE(fk, sk, method = M))
+maxSE(fk, sk, SE.factor = 2)
+
+### plot.partition
+pm <- pam(ruspini, 4)
+plot(pm, which.plots = 2)       # 1 = clusplot, 2 = Silhouette
+
+### clusplot
+pm <- pam(ruspini, 4)
+clusplot(pm, color = TRUE, shade = TRUE, labels = 4, lines = 0)
+
+### clusplot.default
+# Beliebige Einteilung, hier kmeans, auf die ersten zwei Hauptkomponenten
+x <- scale(votes.repub[, 25:31])
+x[is.na(x)] <- 0
+km <- kmeans(x, 3, nstart = 20)
+clusplot(x, km$cluster, color = TRUE, labels = 4, lines = 0,
+         main = "kmeans auf votes.repub (1960 bis 1976)")
+
+### plot.agnes
+ag <- agnes(agriculture)
+plot(ag, which.plots = 1)       # 1 = Banner, 2 = Baum
+
+### plot.diana
+dv <- diana(agriculture)
+plot(dv, which.plots = 1)
+
+### plot.mona
+plot(mona(animals))
+
+### pltree
+ag <- agnes(agriculture, method = "ward")
+pltree(ag, hang = -1, main = "Ward, agriculture")
+rect.hclust(as.hclust(ag), k = 2, border = "#c2410c")
+
+### bannerplot
+ag <- agnes(agriculture)
+bannerplot(ag, main = "Banner agnes(agriculture)")
+
+### ellipsoidhull
+x <- as.matrix(ruspini[pam(ruspini, 4)$clustering == 1, ])
+e <- ellipsoidhull(x)
+e
+p <- predict(e)                 # Punkte auf dem Rand
+plot(p, type = "l", col = "#b0307e", lwd = 2, asp = 1, xlab = "x", ylab = "y")
+points(x)
+points(rbind(e$loc), pch = 3, cex = 2)
+
+### predict.ellipsoid, ellipsoidPoints
+e <- ellipsoidhull(as.matrix(agriculture))
+p <- predict(e, n.out = 100)
+dim(p)
+plot(p, type = "l", col = "#b0307e", lwd = 2, asp = 1,
+     xlab = "BSP pro Kopf", ylab = "% in der Landwirtschaft")
+text(agriculture, labels = rownames(agriculture), cex = 0.8)
+
+### volume
+e <- ellipsoidhull(as.matrix(agriculture))
+volume(e)                       # Fläche in 2D
+volume(e, log = TRUE)
+
+### agriculture
+data(agriculture)
+str(agriculture)
+plot(agriculture, xlab = "BSP pro Kopf", ylab = "% in der Landwirtschaft")
+text(agriculture, labels = rownames(agriculture), pos = 3)
+
+### animals
+str(animals)
+summary(animals)
+
+### chorSub
+str(chorSub)
+
+### flower
+str(flower)
+
+### plantTraits
+dim(plantTraits)
+table(sapply(plantTraits, function(v) class(v)[1]))
+
+### pluton
+str(pluton)
+
+### ruspini
+str(ruspini)
+plot(ruspini)
+
+### votes.repub
+dim(votes.repub)
+votes.repub[1:4, c("X1856", "X1976")]
+
+### xclara
+dim(xclara)
+plot(xclara, pch = ".")

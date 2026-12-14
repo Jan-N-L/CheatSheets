@@ -14,7 +14,7 @@ shared/
   bausteine.html      alle Bausteine mit HTML zum Kopieren
 vorlage/              Vorlage für neue Cheatsheets (nicht direkt bearbeiten)
 tools/                Werkzeuge (siehe unten)
-lidR/                 ein Cheatsheet
+lidR/, cluster/        je ein Cheatsheet
   index.html          die Seite (Beispieldaten stecken als JSON-Block darin)
   ex/                 Grafiken der Beispiele
   build/
@@ -22,6 +22,7 @@ lidR/                 ein Cheatsheet
     examples.txt      Beispiele (Quelle)
     examples.json     Beispiele mit Ausgabe (erzeugt)
     book.json         Fundstellen im Buch (erzeugt)
+    figdata.json      Daten für die Grafiken der Seite (optional, z.B. aus figdata.R)
 ```
 
 Jede Seite läuft per Doppelklick ohne Server und auf GitHub Pages.
@@ -46,6 +47,10 @@ Alle Befehle im Repo-Ordner ausführen.
 8. Startseite neu erzeugen: `python tools/build_index.py`
 9. Optional, eigenständige Datei (z.B. für ein Claude-Artefakt): `python tools/bundle.py terra` schreibt nach `dist/terra/`.
 
+### Grafiken aus echten Rechnungen
+
+Optional schreibt ein Skript im Ordner `build/` (z.B. `cluster/build/figdata.R`) die Daten für die Grafiken der Seite nach `build/figdata.json`. `tools/build_data.py` setzt sie in den Block `<script type="application/json" id="figdata">` ein. Ablauf dann: `Rscript <ordner>/build/figdata.R`, danach Schritt 6.
+
 ### Format von examples.txt
 
 ```
@@ -53,7 +58,7 @@ Alle Befehle im Repo-Ordner ausführen.
 code
 ```
 
-- Jeder Schlüssel ist ein Linktext auf der Seite (ohne Klammern), z.B. `readLAS`.
+- Jeder Schlüssel ist ein Linktext auf der Seite (ohne Klammern), z.B. `readLAS`. Heissen mehrere Funktionen gleich (z.B. `plot`), bekommt der Link `data-k="plot.agnes"` und das Beispiel den Schlüssel `plot.agnes`.
 - Flags: `3d` (Standbild des rgl-Fensters, nur R), `noimg` (keine Grafik speichern), `noeval: Text` (nicht ausführen, Text erscheint statt einer Ausgabe).
 - Jedes Beispiel muss für sich laufen, nur mit `setup` aus der Konfiguration davor.
 - Die letzte Grafik eines Beispiels wird gespeichert.
@@ -75,7 +80,9 @@ code
 | `book.home` | Funktion → Seite, die zuerst durchsucht wird |
 | `book.override` | feste Fundstelle `[seite#anker, kapitel, kapiteltitel, abschnitt]` oder `null` |
 | `book.notes` | Hinweis je Funktion, z.B. alter Name im Buch |
+| `book.missing` | Text im Fenster, wenn eine Funktion keine Fundstelle hat (Standard: «Dort nicht behandelt.») |
 | `aliases` | weiterer Linktext → bestehender Schlüssel |
+| `nonfun` | Schlüssel, die keine Funktionen sind (Datensätze, Objektbeschreibungen): Titel im Fenster ohne Klammern |
 | `d3` | Beispiele, deren Bild ein 3D-Standbild ist |
 
 ## Werkzeuge installieren
